@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SOS Emergency Activation - Sahayta Crisis Response</title>
+  <!-- KEEP THESE EXACT: do not change or edit CSS files -->
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="stylesheet" href="../css/tailwind.css" />
+</head>
+<body class="bg-background min-h-screen">
+  <!-- Header -->
+  <header class="bg-white shadow-essential border-b border-surface sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <svg class="h-8 w-8 text-primary-600" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+              <path d="M16 2L3 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7L16 2z"/>
+              <path d="M14 14h4v4h-4z" fill="white"/>
+              <path d="M12 10h8v2h-8z" fill="white"/>
+              <path d="M12 20h8v2h-8z" fill="white"/>
+            </svg>
+          </div>
+          <div class="ml-3">
+            <h1 class="text-xl font-bold text-text-primary">Sahayta</h1>
+            <p class="text-xs text-text-secondary">Crisis Response</p>
+          </div>
+        </div>
+
+        <nav class="hidden md:flex space-x-8">
+                    <a href="crisis_dashboard_homepage.html" class="text-primary-600 font-semibold border-b-2 border-primary-600 pb-1">Dashboard</a>
+                    <a href="live_crisis_intelligence_map.html" class="text-text-secondary hover:text-primary-600 transition-colors">Crisis Map</a>
+                    <a href="resource_directory_locator.html" class="text-text-secondary hover:text-primary-600 transition-colors">Resources</a>
+                    <a href="communication_verification_centre.html" class="text-text-secondary hover:text-primary-600 transition-colors">Community</a>
+                    <a href="emergency_prepared_academy.html" class="text-text-secondary hover:text-primary-600 transition-colors">Preparedness</a>
+                    <a href="sos_emergency_activation.html" class="text-text-secondary hover:text-primary-600 transition-colors">SOS</a>
+                </nav>
+
+        <div class="md:hidden">
+          <button id="menu-btn" class="text-text-secondary hover:text-primary-600 focus:outline-none" aria-expanded="false" aria-controls="mobile-menu">
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="md:hidden hidden bg-white border-t border-surface">
+      <div class="px-2 pt-2 pb-3 space-y-1">
+        <a href="crisis_dashboard_homepage.html" class="block px-3 py-2 text-primary-600 font-semibold bg-primary-50 rounded-md">Dashboard</a>
+        <a href="live_crisis_intelligence_map.html" class="block px-3 py-2 text-text-secondary hover:text-primary-600 rounded-md">Crisis Map</a>
+        <a href="resource_directory_locator.html" class="block px-3 py-2 text-text-secondary hover:text-primary-600 rounded-md">Resources</a>
+        <a href="communication_verification_centre.html" class="block px-3 py-2 text-text-secondary hover:text-primary-600 rounded-md">Community</a>
+        <a href="sos_emergency_activation.html" class="block px-3 py-2 text-primary-600 font-semibold bg-primary-50 rounded-md">SOS</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-8">
+    <!-- Location card (OPEN MAP removed) -->
+    <section class="mb-8">
+      <div class="bg-white rounded-xl shadow-essential border border-surface p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="lg:flex-1" style="flex:1 1 auto;min-width:0;width:100%">
+          <div class="flex items-center justify-between mb-3" style="gap:12px;flex-wrap:wrap">
+            <h2 class="text-2xl font-bold text-text-primary">Current Location</h2>
+            <div class="flex items-center gap-2 bg-surface rounded-full px-3 py-1">
+              <div id="location-indicator" class="w-3 h-3 bg-secondary-600 rounded-full"></div>
+              <span id="location-status" class="text-sm text-text-secondary">Location detected</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+            <div class="bg-primary-50 rounded-lg p-4 border border-primary-200">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center">
+                  <svg class="w-5 h-5 text-primary-600" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="font-semibold text-primary-800">Auto-Detected</h3>
+                  <p id="auto-location" class="text-primary-700 mt-2 font-mono">Detecting...</p>
+                  <p id="auto-address" class="text-primary-600 text-sm mt-1">—</p>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="bg-surface rounded-lg p-4 border border-surface-100">
+              <h3 class="font-semibold text-text-primary mb-2">Manual Override</h3>
+              <div id="manual-block" class="">
+                <button id="edit-location-btn" class="w-full bg-white border-2 border-surface-100 hover:border-primary-600 text-text-secondary hover:text-primary-600 font-medium py-3 px-4 rounded-lg">
+                  <svg class="inline w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/></svg>
+                  Edit Location
+                </button>
+              </div>
+
+              <div id="location-override" class="mt-3 hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <input id="manual-lat" class="input-field" placeholder="Latitude" />
+                  <input id="manual-lng" class="input-field" placeholder="Longitude" />
+                </div>
+                <input id="manual-address" class="input-field mt-3" placeholder="Address or landmark" />
+                <div class="flex gap-3 mt-3">
+                  <button id="save-location-btn" class="btn-primary">Save Location</button>
+                  <button id="cancel-location-btn" class="bg-surface hover:bg-surface-100 text-text-secondary font-medium py-3 px-6 rounded-lg">Cancel</button>
+                </div>
+              </div>
+
+            </div>
+            <div class="bg-surface rounded-lg p-4 border border-surface-100">
+              <h3 class="font-semibold text-text-primary mb-1">Find Help Nearby</h3>
+              <p class="text-text-secondary text-sm mb-3">Search around your current location</p>
+              <div id="loc-nearby" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div>
+            </div>
+          </div>
+          </div>
+        </div>
+
+        
+      </div>
+    </section>
+
+    <!-- SOS circular button -->
+    <section class="mb-8">
+      <div class="bg-white rounded-xl shadow-essential border border-accent-200 p-8 text-center">
+        <h2 class="text-3xl font-bold text-text-primary mb-2">Emergency Activation</h2>
+        <p class="text-text-secondary mb-6">Hold button for 3 seconds to activate emergency alert</p>
+
+        <div class="flex justify-center">
+          <style>
+          .sos-wrap{position:relative;width:min(18rem,100%);aspect-ratio:1/1;flex-shrink:0}
+          .sos-wrap .sos-pulse{position:absolute;inset:0;border-radius:50%;pointer-events:none;animation:sosPulse 2.4s ease-out infinite}
+          @keyframes sosPulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.45)}70%{box-shadow:0 0 0 26px rgba(220,38,38,0)}100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}}
+          #sos-button{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent;
+            background:radial-gradient(circle at 32% 26%,#F05252 0%,#DC2626 55%,#B91C1C 100%);
+            box-shadow:0 14px 34px -6px rgba(185,28,28,.55),inset 0 -10px 22px rgba(127,29,29,.35),inset 0 6px 14px rgba(255,255,255,.18);
+            transition:transform .12s ease,box-shadow .12s ease}
+          #sos-button:hover{transform:scale(1.015)}
+          #sos-button:active{transform:scale(.965);box-shadow:0 6px 18px -6px rgba(185,28,28,.6),inset 0 -6px 16px rgba(127,29,29,.4)}
+          #sos-button:focus-visible{outline:4px solid #FCA5A5;outline-offset:4px}
+          #sos-button:disabled{opacity:.7;cursor:progress}
+          @media (prefers-reduced-motion:reduce){.sos-wrap .sos-pulse{animation:none}}
+        </style>
+        <div class="sos-wrap"><span class="sos-pulse" aria-hidden="true"></span>
+            <button id="sos-button" aria-pressed="false"
+                    class="text-white font-black border-8 border-accent-600 flex flex-col items-center justify-center" style="padding:0">
+              <svg style="width:26%;height:auto;margin-bottom:5%" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+              </svg>
+              <span style="font-size:clamp(1.9rem,9.5vw,3rem);line-height:1;letter-spacing:.02em">SOS</span>
+              <span style="font-size:clamp(.68rem,3.4vw,.95rem);letter-spacing:.16em;margin-top:.45rem;font-weight:800;opacity:.95">EMERGENCY</span>
+            </button>
+
+            <!-- Progress ring -->
+            <div id="progress-ring" class="absolute inset-0 hidden pointer-events-none">
+              <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100" role="img" aria-label="activation progress">
+                <circle cx="50" cy="50" r="48" stroke="white" stroke-width="4" fill="none" opacity="0.25"/>
+                <circle id="progress-circle" cx="50" cy="50" r="48" stroke="white" stroke-width="4" fill="none" stroke-dasharray="301.59" stroke-dashoffset="301.59" class="transition-all duration-75 ease-linear"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-text-tertiary mt-4">Release button to cancel activation</p>
+      </div>
+    </section>
+
+    <!-- Lower section: description, media, contacts -->
+    <section class="mb-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl shadow-essential border border-surface p-6">
+          <h3 class="text-xl font-bold text-text-primary mb-3">Incident Description</h3>
+          <textarea id="incident-description" maxlength="500" class="input-field w-full h-28 resize-none" placeholder="Describe the emergency (optional)"></textarea>
+          <div class="flex items-center justify-between mt-3">
+            <span class="text-sm text-text-secondary">Helps responders prepare.</span>
+            <span class="text-xs text-text-tertiary" id="char-count">0/500</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
+            <div class="p-3 bg-surface rounded-lg">
+              <h4 class="font-semibold mb-2">Voice Note</h4>
+              <button id="voice-start" class="btn-primary w-full py-2">Start Recording</button>
+              <button id="voice-stop" class="bg-surface w-full py-2 rounded hidden">Stop</button>
+              <audio id="audio-play" controls class="w-full mt-2 hidden"></audio>
+              <div id="audio-status" class="text-sm text-text-tertiary mt-2">No recording</div>
+            </div>
+
+            <div class="p-3 bg-surface rounded-lg">
+              <h4 class="font-semibold mb-2">Snapshot</h4>
+              <video id="camera-preview" autoplay playsinline class="w-full h-28 bg-black rounded mb-2 hidden"></video>
+              <img id="snapshot-preview" class="w-full h-28 object-cover rounded mb-2 hidden" alt="snapshot preview">
+              <div class="flex gap-2">
+                <button id="open-camera" class="btn-primary flex-1 py-2">Open Camera</button>
+                <button id="take-snapshot" class="bg-surface flex-1 py-2 rounded hidden">Capture</button>
+              </div>
+              <div id="camera-status" class="text-sm text-text-tertiary mt-2">No snapshot</div>
+            </div>
+
+            <div class="p-3 bg-surface rounded-lg">
+              <h4 class="font-semibold mb-2">Fallback & Notifications</h4>
+              <p class="text-sm text-text-secondary">If backend fails, SMS/WhatsApp fallback will open and a local notification will appear (permission required).</p>
+              <button id="request-notif" class="btn-primary mt-3 w-full py-2">Enable Notifications</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-essential border border-surface p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xl font-bold text-text-primary">Emergency Contacts</h3>
+            <div class="flex items-center gap-2">
+              <button id="add-contact-btn" class="btn-primary">Add Contact</button>
+              <button id="export-contacts" class="bg-surface px-3 py-2 rounded">Export</button>
+            </div>
+          </div>
+
+          <div id="contacts-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          <p class="text-sm text-text-tertiary mt-3">Click a contact to include/exclude from the alert.</p>
+
+          <!-- OFFLINE EMERGENCY CHAT -->
+<div class="mt-6 border-t border-surface pt-4">
+  <h4 class="text-lg font-semibold text-text-primary mb-2">
+    Offline Emergency Chat
+  </h4>
+
+  <div id="offline-chat-box"
+       class="bg-surface rounded-lg p-3 h-40 overflow-y-auto text-sm mb-3">
+    <div class="text-text-tertiary text-center">
+      Waiting for messages…
+    </div>
+  </div>
+
+  <div class="flex gap-2">
+    <input
+      id="offline-chat-input"
+      type="text"
+      placeholder="Type emergency message…"
+      class="input-field flex-1"
+    />
+    <button
+      id="offline-chat-send"
+      class="btn-primary px-4">
+      Send
+    </button>
+  </div>
+
+  <p class="text-xs text-text-tertiary mt-2">
+    Works without internet (same Wi-Fi / hotspot)
+  </p>
+</div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer (unchanged) -->
+  <footer class="bg-white border-t border-surface mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div class="col-span-1 md:col-span-2">
+          <div class="flex items-center mb-4">
+            <svg class="h-8 w-8 text-primary-600" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+              <path d="M16 2L3 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7L16 2z"/>
+              <path d="M14 14h4v4h-4z" fill="white"/>
+              <path d="M12 10h8v2h-8z" fill="white"/>
+              <path d="M12 20h8v2h-8z" fill="white"/>
+            </svg>
+            <div class="ml-3">
+              <h3 class="text-lg font-bold text-text-primary">Sahayta</h3>
+              <p class="text-sm text-text-secondary">Crisis Response Platform</p>
+            </div>
+          </div>
+          <p class="text-text-secondary mb-4">Empowering communities through verified crisis intelligence and coordinated emergency response.</p>
+        </div>
+        <div>
+          <h4 class="font-semibold text-text-primary mb-4">Emergency</h4>
+          <ul class="space-y-2">
+            <li><a href="sos_emergency_activation.html" class="text-accent-600 hover:text-accent-700 font-medium">SOS Alert</a></li>
+            <li><a href="resource_directory_locator.html" class="text-text-secondary hover:text-primary-600">Find Resources</a></li>
+            <li><a href="live_crisis_intelligence_map.html" class="text-text-secondary hover:text-primary-600">Crisis Map</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold text-text-primary mb-4">Community</h4>
+          <ul class="space-y-2">
+            <li><a href="communication_verification_centre.html" class="text-text-secondary hover:text-primary-600">Verification Center</a></li>
+            <li><a href="emergency_prepared_academy.html" class="text-text-secondary hover:text-primary-600">Preparedness</a></li>
+            <li><a href="javascript:void(0)" class="text-text-secondary hover:text-primary-600">Volunteer</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="border-t border-surface pt-8 mt-8">
+        <div class="flex flex-col md:flex-row justify-between items-center">
+          <p class="text-text-secondary text-sm">© 2025 Sahayta Crisis Response. All Rights Reserved.</p>
+          <div class="flex space-x-6 mt-4 md:mt-0">
+            <a href="javascript:void(0)" class="text-text-secondary hover:text-primary-600 text-sm">Privacy Policy</a>
+            <a href="javascript:void(0)" class="text-text-secondary hover:text-primary-600 text-sm">Terms of Service</a>
+            <a href="javascript:void(0)" class="text-text-secondary hover:text-primary-600 text-sm">Contact</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modals -->
+  <div id="contactModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+    <div class="bg-white p-6 rounded-lg w-80 shadow-lg">
+      <h3 id="contactModalTitle" class="text-xl font-bold mb-3">Add Contact</h3>
+      <input id="contact-name" placeholder="Name" class="input-field mb-2" />
+      <input id="contact-phone" placeholder="Phone (+countrycode)" class="input-field mb-4" />
+      <div class="flex justify-end gap-3">
+        <button id="cancel-contact" class="bg-surface py-2 px-4 rounded">Cancel</button>
+        <button id="save-contact" class="btn-primary py-2 px-4">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+    <div class="bg-white p-6 rounded-lg w-96 shadow-lg">
+      <h3 class="text-xl font-bold mb-2">Send SOS Alert?</h3>
+      <p class="text-text-secondary mb-4">This will send your location, description, and attachments to selected contacts and responders.</p>
+      <div class="flex gap-3 justify-end">
+        <button id="cancel-send" class="bg-surface py-2 px-4 rounded">Cancel</button>
+        <button id="confirm-send" class="btn-primary py-2 px-4">Send SOS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 hidden bg-primary-600 text-white px-4 py-2 rounded shadow-lg z-60"></div>
+
+<script>
+/* =========================
+   Full JS: location, contacts, media, sos, fallback
+   ========================= */
+
+/* ---------- Config ---------- */
+const DELHI = { lat: 28.6139, lng: 77.2090, address: 'New Delhi, Delhi (default location)' };
+const ACTIVATION_MS = 3000;
+// Troubleshooting switch: open the page as  ...sos_emergency_activation.html?safe=1  to run without GPS, chat, retries and auto SMS.
+const SAFE = /[?&]safe=1/.test(location.search);
+
+// Every place the backend might be reachable, tried in order until one answers.
+const API_BASES = (() => {
+  const list = [];
+  if (window.SAHAYTA_API_BASE) list.push(String(window.SAHAYTA_API_BASE).replace(/\/$/, ''));
+  if (/^https?:$/.test(location.protocol)) {
+    if (location.port === '5000') list.push(location.origin);
+    else if (location.hostname) list.push(`${location.protocol}//${location.hostname}:5000`);
+  }
+  list.push('http://localhost:5000', 'http://127.0.0.1:5000');
+  return [...new Set(list)];
+})();
+
+/* ---------- Utils ---------- */
+const PROG_R = 48;
+const CIRCUMFERENCE = 2 * Math.PI * PROG_R;
+const progressCircle = document.getElementById('progress-circle');
+if (progressCircle) {
+  progressCircle.setAttribute('stroke-dasharray', CIRCUMFERENCE);
+  progressCircle.style.strokeDashoffset = CIRCUMFERENCE;
+}
+const $ = id => document.getElementById(id);
+function toast(msg, t = 3000) {
+  const el = $('toast'); if (!el) return;
+  el.textContent = msg; el.classList.remove('hidden');
+  clearTimeout(el._to); el._to = setTimeout(() => el.classList.add('hidden'), t);
+}
+function escapeHTML(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+// Keeps digits and a leading +. A bare 10-digit number is assumed Indian (+91).
+function normalizePhone(p) {
+  let s = String(p || '').replace(/[^+\d]/g, '');
+  if (!s) return '';
+  if (s.startsWith('+')) return s;
+  if (s.startsWith('00')) return '+' + s.slice(2);
+  if (s.length === 11 && s.startsWith('0')) s = s.slice(1);
+  if (s.length === 10) return '+91' + s;
+  return s;
+}
+
+/* Mobile menu */
+$('menu-btn')?.addEventListener('click', () => $('mobile-menu')?.classList.toggle('hidden'));
+
+/* ---------- Location (falls back to New Delhi) ---------- */
+const loc = { lat: null, lng: null, address: '', source: 'none', accuracy: null, altitude: null, speed: null, ts: null }; // source: gps | manual | default
+
+function setLocationText(lat, lng, addr) {
+  const el = $('auto-location');
+  el.textContent = `${Number(lat).toFixed(4)}°, ${Number(lng).toFixed(4)}°`;
+  el.dataset.lat = lat; el.dataset.lng = lng;
+  if (addr) $('auto-address').textContent = addr;
+}
+function markIndicator(good, text) {
+  const dot = $('location-indicator');
+  dot.classList.remove('animate-pulse', 'bg-warning', 'bg-secondary-600');
+  dot.classList.add(good ? 'bg-secondary-600' : 'bg-warning');
+  if (text) $('location-status').textContent = text;
+}
+function useDelhi(reason) {
+  if (loc.source === 'manual') return;
+  if (loc.source === 'gps') { $('location-status').textContent = 'Using last known location'; return; }
+  Object.assign(loc, { lat: DELHI.lat, lng: DELHI.lng, address: DELHI.address, source: 'default', accuracy: null, altitude: null, speed: null, ts: Date.now() });
+  setLocationText(DELHI.lat, DELHI.lng, DELHI.address);
+  markIndicator(false, reason || 'Using default location');
+  renderExtras();
+}
+function applyPosition(pos) {
+  if (loc.source === 'manual') return;
+  const c = pos.coords;
+  const moved = loc.lat === null || Math.abs(loc.lat - c.latitude) > 0.0005 || Math.abs(loc.lng - c.longitude) > 0.0005;
+  Object.assign(loc, {
+    lat: c.latitude, lng: c.longitude, source: 'gps', ts: Date.now(),
+    accuracy: c.accuracy, altitude: Number.isFinite(c.altitude) ? c.altitude : null, speed: Number.isFinite(c.speed) ? c.speed : null
+  });
+  if (moved || !loc.address || loc.address === DELHI.address) loc.address = 'Detected location';
+  setLocationText(loc.lat, loc.lng, loc.address);
+  markIndicator(true, 'Location detected');
+  renderExtras();
+  if (moved) reverseGeocode();
+}
+function detectLocation(timeout = 8000) {
+  return new Promise(resolve => {
+    if (loc.source === 'manual') return resolve(true);
+    if (SAFE) { useDelhi('Safe mode — using Delhi'); return resolve(false); }
+    if (!navigator.geolocation || !window.isSecureContext) {
+      // browsers only allow GPS on https:// or localhost
+      useDelhi(navigator.geolocation ? 'GPS needs https/localhost — using Delhi' : 'Location not available — using Delhi');
+      return resolve(false);
+    }
+    $('location-status').textContent = 'Detecting location...'; $('location-indicator').classList.add('animate-pulse');
+    navigator.geolocation.getCurrentPosition(pos => { applyPosition(pos); resolve(true); }, err => {
+      console.warn('geo err', err);
+      useDelhi(err && err.code === 1 ? 'Location blocked — using Delhi' : 'Using default location (Delhi)');
+      resolve(false);
+    }, { enableHighAccuracy: true, timeout, maximumAge: 30000 });
+  });
+}
+
+/* street address from OpenStreetMap (needs internet; silently skipped if offline) */
+const geoCache = {};
+async function reverseGeocode() {
+  if (SAFE || loc.source !== 'gps' || loc.lat === null) return;
+  const key = `${loc.lat.toFixed(3)},${loc.lng.toFixed(3)}`;
+  const lat = loc.lat, lng = loc.lng;
+  let name = geoCache[key];
+  if (!name) {
+    const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 6000);
+    try {
+      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat=${lat}&lon=${lng}`, { headers: { 'Accept-Language': 'en' }, signal: ctrl.signal });
+      const data = await res.json();
+      name = data && data.display_name ? String(data.display_name).slice(0, 140) : '';
+      if (name) geoCache[key] = name;
+    } catch (_) { /* offline: keep coordinates only */ } finally { clearTimeout(timer); }
+  }
+  if (name && loc.source === 'gps' && loc.lat === lat && loc.lng === lng) {
+    loc.address = name; $('auto-address').textContent = name; renderExtras();
+  }
+}
+
+/* ---- extra location details + quick actions (built here so the page markup stays untouched) ---- */
+const BTN = 'bg-white border border-primary-200 hover:border-primary-600 text-primary-700 text-sm font-medium py-2 px-3 rounded-lg';
+const NEAR = 'bg-white border-2 border-surface-100 hover:border-primary-600 text-text-secondary hover:text-primary-600 font-medium text-sm py-2 px-3 rounded-lg';
+const CHIP = 'px-2 py-1 rounded-full bg-primary-100 text-primary-800 text-xs font-medium';
+let watchId = null;
+(function buildLocationExtras() {
+  const host = $('auto-address').parentElement;
+  host.style.flex = '1 1 auto'; host.style.minWidth = '0';   // use the full width of the card
+  const box = document.createElement('div');
+  box.id = 'loc-extra';
+  box.className = 'mt-3 pt-3 border-t border-primary-200 text-sm text-primary-700';
+  box.innerHTML = `
+    <div id="loc-chips" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+    <p id="loc-updated" class="text-primary-600 text-xs mt-2"></p>
+    <div id="loc-actions" class="mt-3" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+      <button type="button" id="loc-refresh" class="${BTN}" style="width:100%">↻ Refresh</button>
+      <button type="button" id="loc-track" class="${BTN}" style="width:100%">Live tracking: Off</button>
+      <button type="button" id="loc-copy" class="${BTN}" style="width:100%">Copy</button>
+      <button type="button" id="loc-share" class="${BTN}" style="width:100%">Share</button>
+      <a id="loc-open" class="${BTN}" target="_blank" rel="noopener" href="#" style="grid-column:1 / -1;display:block;text-align:center">Open in Maps</a>
+    </div>`;
+  host.appendChild(box);
+  if (!navigator.share) { $('loc-share').style.display = 'none'; $('loc-copy').style.gridColumn = '1 / -1'; }
+
+  $('loc-refresh').addEventListener('click', async () => {
+    if (loc.source === 'manual' && !confirm('Replace your manual location with a fresh GPS reading?')) return;
+    if (loc.source === 'manual') loc.source = 'none';
+    if (loc.source === 'default') loc.source = 'none';
+    toast('Refreshing location…'); const ok = await detectLocation(10000);
+    toast(ok ? 'Location updated' : 'GPS unavailable — still using default location');
+  });
+  $('loc-track').addEventListener('click', () => {
+    if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; $('loc-track').textContent = 'Live tracking: Off'; toast('Live tracking stopped'); return; }
+    if (!navigator.geolocation || !window.isSecureContext) { toast('Live tracking needs GPS on https or localhost'); return; }
+    if (loc.source === 'manual') loc.source = 'none';
+    watchId = navigator.geolocation.watchPosition(applyPosition, err => {
+      console.warn('watch err', err); navigator.geolocation.clearWatch(watchId); watchId = null; $('loc-track').textContent = 'Live tracking: Off';
+      toast(err && err.code === 1 ? 'Location permission denied' : 'Live tracking lost the GPS signal');
+    }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+    $('loc-track').textContent = 'Live tracking: On'; toast('Live tracking started');
+  });
+  $('loc-copy').addEventListener('click', async () => {
+    if (loc.lat === null) return toast('No location yet');
+    const text = `${loc.lat.toFixed(6)}, ${loc.lng.toFixed(6)}\n${mapsLink()}`;
+    try { await navigator.clipboard.writeText(text); }
+    catch (_) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (__) {} t.remove(); }
+    toast('Location copied');
+  });
+  $('loc-share').addEventListener('click', async () => {
+    if (loc.lat === null) return toast('No location yet');
+    try { await navigator.share({ title: 'My location', text: `My location${loc.source === 'default' ? ' (approx.)' : ''}: ${loc.address || ''}`, url: mapsLink() }); } catch (_) {}
+  });
+})();
+
+function ago(ts) {
+  const sec = Math.max(0, Math.round((Date.now() - ts) / 1000));
+  if (sec < 5) return 'just now';
+  if (sec < 60) return `${sec}s ago`;
+  if (sec < 3600) return `${Math.floor(sec / 60)} min ago`;
+  return `${Math.floor(sec / 3600)} h ago`;
+}
+function renderExtras() {
+  const chips = $('loc-chips'); if (!chips) return;
+  const parts = [];
+  const srcLabel = { gps: '📡 GPS', manual: '✏️ Entered manually', default: '📍 Default (New Delhi)' }[loc.source] || '—';
+  parts.push(srcLabel);
+  if (loc.source === 'gps' && loc.accuracy !== null) {
+    const q = loc.accuracy <= 25 ? 'High' : loc.accuracy <= 100 ? 'Good' : 'Low';
+    parts.push(`Accuracy ±${Math.round(loc.accuracy)} m (${q})`);
+  } else if (loc.source === 'default') parts.push('Approximate — GPS unavailable');
+  if (loc.altitude !== null) parts.push(`Altitude ${Math.round(loc.altitude)} m`);
+  if (loc.speed !== null && loc.speed * 3.6 >= 1) parts.push(`Speed ${Math.round(loc.speed * 3.6)} km/h`);
+  chips.innerHTML = parts.map(t => `<span class="${CHIP}">${escapeHTML(t)}</span>`).join('');
+  $('loc-updated').textContent = loc.ts ? `Updated ${ago(loc.ts)}` : '';
+  if (loc.lat !== null) {
+    $('loc-open').href = mapsLink();
+        $('loc-nearby').innerHTML = [['🏥 Hospitals', 'hospital'], ['🚓 Police', 'police station'], ['💊 Pharmacy', 'pharmacy'], ['🚒 Fire station', 'fire station']]
+      .map(([label, term]) => `<a class="${NEAR}" style="display:block;text-align:center" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(term)}/@${loc.lat},${loc.lng},14z">${label}</a>`).join('');
+  }
+}
+setInterval(() => { if (loc.ts && $('loc-updated')) $('loc-updated').textContent = `Updated ${ago(loc.ts)}`; }, 1000);
+renderExtras();
+detectLocation();
+
+$('edit-location-btn').addEventListener('click', () => $('location-override').classList.toggle('hidden'));
+$('cancel-location-btn').addEventListener('click', () => { $('location-override').classList.add('hidden'); });
+$('save-location-btn').addEventListener('click', () => {
+  const lat = parseFloat($('manual-lat').value), lng = parseFloat($('manual-lng').value), addr = $('manual-address').value.trim();
+  if (Number.isFinite(lat) && Number.isFinite(lng)) {
+    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) { toast('Latitude must be -90…90 and longitude -180…180'); return; }
+    if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; $('loc-track').textContent = 'Live tracking: Off'; }
+    Object.assign(loc, { lat, lng, source: 'manual', address: addr || 'Entered manually', accuracy: null, altitude: null, speed: null, ts: Date.now() });
+    setLocationText(lat, lng, loc.address);
+    markIndicator(true, 'Manual location set'); renderExtras();
+    toast('Manual location saved');
+  } else if (addr) { loc.address = addr; $('auto-address').textContent = addr; toast('Address saved'); }
+  else { toast('Provide latitude & longitude or an address'); return; }
+  $('location-override').classList.add('hidden');
+});
+
+/* ---------- Contacts (localStorage) ---------- */
+let contacts = [];
+try { contacts = JSON.parse(localStorage.getItem('sahayta_contacts') || '[]'); } catch { contacts = []; }
+let selectedContacts = new Set(contacts.map((c, i) => i));
+function saveContacts() { localStorage.setItem('sahayta_contacts', JSON.stringify(contacts)); }
+function renderContacts() {
+  const grid = $('contacts-grid'); grid.innerHTML = '';
+  contacts.forEach((c, idx) => {
+    const el = document.createElement('div');
+    el.className = 'p-3 rounded-lg border flex flex-col';
+    el.tabIndex = 0;
+    el.innerHTML = `
+      <div class="flex-1">
+        <div class="font-semibold text-text-primary">${escapeHTML(c.name)}</div>
+        <div class="text-sm text-text-secondary">${escapeHTML(c.phone)}</div>
+      </div>
+      <div class="flex items-center gap-2 mt-3">
+        <button data-edit="${idx}" class="text-secondary-600 text-sm">Edit</button>
+        <button data-del="${idx}" class="text-accent-600 text-sm">Remove</button>
+        <button data-toggle="${idx}" class="ml-auto text-sm">${selectedContacts.has(idx) ? 'Included' : 'Exclude'}</button>
+      </div>`;
+    el.querySelector('[data-toggle]').addEventListener('click', e => { e.stopPropagation(); selectedContacts.has(idx) ? selectedContacts.delete(idx) : selectedContacts.add(idx); renderContacts(); });
+    el.querySelector('[data-edit]').addEventListener('click', e => { e.stopPropagation(); openContactModal(idx); });
+    el.querySelector('[data-del]').addEventListener('click', e => {
+      e.stopPropagation(); if (!confirm('Remove this contact?')) return;
+      contacts.splice(idx, 1);
+      const next = new Set(); selectedContacts.forEach(i => { if (i < idx) next.add(i); else if (i > idx) next.add(i - 1); });
+      selectedContacts = next; saveContacts(); renderContacts(); toast('Contact removed');
+    });
+    grid.appendChild(el);
+  });
+}
+renderContacts();
+
+function openContactModal(idx = null) {
+  $('contactModal').classList.remove('hidden');
+  if (idx === null) { $('contactModalTitle').textContent = 'Add Contact'; $('contact-name').value = ''; $('contact-phone').value = ''; $('contactModal').dataset.editIdx = ''; }
+  else { $('contactModalTitle').textContent = 'Edit Contact'; $('contact-name').value = contacts[idx].name; $('contact-phone').value = contacts[idx].phone; $('contactModal').dataset.editIdx = String(idx); }
+}
+$('add-contact-btn').addEventListener('click', () => openContactModal(null));
+$('cancel-contact').addEventListener('click', () => $('contactModal').classList.add('hidden'));
+$('save-contact').addEventListener('click', () => {
+  const name = $('contact-name').value.trim(); const phone = normalizePhone($('contact-phone').value);
+  if (!name || phone.replace(/\D/g, '').length < 8) { alert('Provide a name and a valid phone number'); return; }
+  const idx = $('contactModal').dataset.editIdx;
+  if (idx === '') { contacts.push({ name, phone }); selectedContacts.add(contacts.length - 1); toast('Contact added'); }
+  else { contacts[Number(idx)] = { name, phone }; toast('Contact updated'); }
+  saveContacts(); renderContacts(); $('contactModal').classList.add('hidden');
+});
+$('export-contacts').addEventListener('click', () => {
+  const b = new Blob([JSON.stringify(contacts, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(b); const a = document.createElement('a');
+  a.href = url; a.download = 'sahayta_contacts.json'; a.click(); URL.revokeObjectURL(url);
+});
+
+/* Incident description count */
+$('incident-description').addEventListener('input', () => $('char-count').textContent = `${$('incident-description').value.length}/500`);
+
+/* ---------- Pre-filled from the dashboard's AI analysis ---------- */
+(function prefillFromDashboard() {
+  try {
+    const raw = localStorage.getItem('sahayta_prefill_sos'); if (!raw) return;
+    localStorage.removeItem('sahayta_prefill_sos');
+    const p = JSON.parse(raw);
+    if (!p || !p.text || Date.now() - p.ts > 15 * 60 * 1000) return;          // ignore stale text
+    const ta = $('incident-description');
+    if (!ta.value) { ta.value = String(p.text).slice(0, 500); ta.dispatchEvent(new Event('input')); toast('Filled in from your dashboard analysis'); }
+  } catch (_) {}
+})();
+
+/* ---------- Pick-a-file fallback (camera / mic on plain http, e.g. phone on Wi-Fi) ---------- */
+function pickFile(accept, capture) {
+  return new Promise(resolve => {
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = accept; if (capture) input.setAttribute('capture', capture);
+    input.onchange = () => resolve(input.files && input.files[0] ? input.files[0] : null);
+    input.oncancel = () => resolve(null);
+    input.click();
+  });
+}
+function setAudio(blob, label) {
+  audioBlob = blob;
+  const el = $('audio-play'); el.src = URL.createObjectURL(blob); el.classList.remove('hidden');
+  $('audio-status').textContent = label;
+}
+function setSnapshot(blob, label) {
+  snapshotBlob = blob;
+  $('snapshot-preview').src = URL.createObjectURL(blob); $('snapshot-preview').classList.remove('hidden');
+  $('camera-status').textContent = label;
+}
+
+/* ---------- Voice note ---------- */
+let mediaRecorder = null, audioChunks = [], audioBlob = null;
+let meter = { ctx: null, timer: null, peak: 0 };
+
+function stopMeter() { clearInterval(meter.timer); try { meter.ctx && meter.ctx.close(); } catch (_) {} meter.ctx = null; }
+function startMeter(stream, label) {
+  meter.peak = 0;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    meter.ctx = new AC(); meter.ctx.resume();
+    const src = meter.ctx.createMediaStreamSource(stream), an = meter.ctx.createAnalyser(); an.fftSize = 1024; src.connect(an);
+    const buf = new Uint8Array(an.fftSize); let ticks = 0;
+    meter.timer = setInterval(() => {
+      an.getByteTimeDomainData(buf);
+      let p = 0; for (const v of buf) p = Math.max(p, Math.abs(v - 128) / 128);
+      meter.peak = Math.max(meter.peak, p); ticks++;
+      const bars = '▮'.repeat(Math.min(8, Math.round(p * 24))).padEnd(8, '▯');
+      $('audio-status').textContent = (ticks > 10 && meter.peak < 0.02)
+        ? 'Recording... ⚠️ no sound detected — check your microphone'
+        : `Recording... ${bars}${label ? '  (' + label + ')' : ''}`;
+    }, 200);
+  } catch (e) { console.warn('meter unavailable', e); }
+}
+function setAudio(blob, label) {
+  audioBlob = blob;
+  const el = $('audio-play'); el.muted = false; el.volume = 1;
+  el.src = URL.createObjectURL(blob); el.load(); el.classList.remove('hidden');
+  $('audio-status').textContent = label;
+}
+// Resolves once the recording is finalised (audioBlob ready). Safe to call when nothing is recording.
+function stopRecording() {
+  return new Promise(resolve => {
+    if (!mediaRecorder || mediaRecorder.state === 'inactive') return resolve();
+    const mr = mediaRecorder, prev = mr.onstop;
+    mr.onstop = () => { if (prev) prev(); resolve(); };
+    $('voice-stop').classList.add('hidden'); $('voice-start').classList.remove('hidden');
+    try { mr.stop(); } catch (_) { resolve(); }
+  });
+}
+const finishVoice = stopRecording;
+
+$('voice-start').addEventListener('click', async () => {
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+    // not allowed on plain http / old browser -> use the phone's own recorder instead
+    const f = await pickFile('audio/*', 'user');
+    if (f) { setAudio(f, 'Recording ready'); toast('Voice note attached'); }
+    else toast('Live recording needs https or localhost');
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    const track = stream.getAudioTracks()[0];
+    const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(t => MediaRecorder.isTypeSupported(t));
+    mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    audioChunks = [];
+    mediaRecorder.ondataavailable = e => { if (e.data && e.data.size) audioChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      const hadMeter = !!meter.ctx, peak = meter.peak;
+      stopMeter();
+      const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || mime || 'audio/webm' });
+      setAudio(blob, blob.size < 800 ? 'Recording ready ⚠️ it is empty — record again'
+        : (hadMeter && peak < 0.02 ? 'Recording ready ⚠️ no sound was picked up — check your microphone' : 'Recording ready'));
+      stream.getTracks().forEach(t => t.stop());
+    };
+    mediaRecorder.start(250);          // flush data every 250 ms so nothing is lost
+    startMeter(stream, track && track.label ? track.label.replace(/\s*\(.*\)\s*$/, '') : '');
+    $('voice-start').classList.add('hidden'); $('voice-stop').classList.remove('hidden'); $('audio-status').textContent = 'Recording...';
+  } catch (e) { console.error(e); alert(e && e.name === 'NotFoundError' ? 'No microphone found' : 'Microphone permission required'); }
+});
+$('voice-stop').addEventListener('click', stopRecording);
+
+/* ---------- Camera snapshot ---------- */
+let cameraStream = null, snapshotBlob = null;
+$('open-camera').addEventListener('click', async () => {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    const f = await pickFile('image/*', 'environment');
+    if (f) { setSnapshot(f, 'Snapshot taken'); toast('Photo attached'); }
+    else toast('Live camera needs https or localhost');
+    return;
+  }
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    $('camera-preview').srcObject = cameraStream; $('camera-preview').classList.remove('hidden'); $('take-snapshot').classList.remove('hidden'); $('open-camera').classList.add('hidden'); $('camera-status').textContent = 'Camera ready';
+  } catch (e) { console.error(e); alert('Camera permission required or not available'); }
+});
+async function takeSnapshot() {
+  try {
+    const video = $('camera-preview');
+    const w = video.videoWidth || 640, h = video.videoHeight || 480;
+    const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+    canvas.getContext('2d').drawImage(video, 0, 0, w, h);
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.85));
+    if (!blob) throw new Error('empty frame');
+    setSnapshot(blob, 'Snapshot taken');
+    if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+    $('camera-preview').classList.add('hidden'); $('take-snapshot').classList.add('hidden'); $('open-camera').classList.remove('hidden');
+    return true;
+  } catch (e) { console.error('snapshot error', e); alert('Snapshot failed'); return false; }
+}
+$('take-snapshot').addEventListener('click', takeSnapshot);
+
+/* ---------- Notifications (works with or without a service worker) ---------- */
+const notifBtn = $('request-notif');
+function notifState() {
+  if (!('Notification' in window)) return 'unsupported';
+  return Notification.permission; // default | granted | denied
+}
+function updateNotifButton() {
+  const st = notifState();
+  notifBtn.textContent = { granted: 'Notifications On ✓', denied: 'Notifications Blocked', unsupported: 'Not Supported' }[st] || 'Enable Notifications';
+  notifBtn.title = { granted: 'You will be notified when an SOS is sent', denied: 'Click to see how to unblock', unsupported: 'This browser cannot show notifications' }[st] || '';
+}
+async function showNotification(title, options = {}) {
+  try {
+    if (notifState() !== 'granted') return false;
+    const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null; // never hangs
+    if (reg) await reg.showNotification(title, options); else new Notification(title, options);
+    return true;
+  } catch (e) { console.warn('notify fail', e); return false; }
+}
+function showInfo(title, text) {
+  const m = ensureResultModal();
+  m.querySelector('#result-title').textContent = title;
+  m.querySelector('#result-text').style.display = ''; m.querySelector('#result-text').textContent = text;
+  m.querySelector('#result-links').innerHTML = '';
+  m.classList.remove('hidden');
+}
+notifBtn.addEventListener('click', async () => {
+  const st = notifState();
+  if (st === 'unsupported') { toast('This browser does not support notifications'); return; }
+  if (!window.isSecureContext) { toast('Notifications need https:// or localhost'); return; }
+  if (st === 'granted') {
+    const ok = await showNotification('🔔 Sahayta test', { body: 'Notifications are working.' });
+    toast(ok ? 'Test notification sent' : 'Allowed, but your system hid it — check Windows/Android notification or Focus settings', 5000);
+    return;
+  }
+  if (st === 'denied') {
+    showInfo('🔔 Notifications are blocked',
+      'Click the lock icon (or tune icon) left of the address bar → Site settings → Notifications → Allow, then reload this page and press the button again.');
+    return;
+  }
+  let perm;
+  try { perm = await new Promise(res => { const r = Notification.requestPermission(res); if (r && r.then) r.then(res, () => res(Notification.permission)); }); }
+  catch (_) { perm = Notification.permission; }
+  updateNotifButton();
+  if (perm === 'granted') {
+    const ok = await showNotification('✅ Notifications enabled', { body: 'You will be alerted when your SOS is sent or delivered.' });
+    toast(ok ? 'Notifications enabled' : 'Allowed — but this browser could not display one (Android needs an installed app)', 5000);
+  } else if (perm === 'denied') {
+    showInfo('🔔 Notifications are blocked', 'Click the lock icon left of the address bar → Site settings → Notifications → Allow, then reload this page.');
+  } else {
+    toast('You dismissed the prompt — click again and choose Allow', 4000);
+  }
+});
+updateNotifButton();
+try { navigator.permissions.query({ name: 'notifications' }).then(p => { p.onchange = updateNotifButton; }); } catch (_) {}
+
+/* ---------- SOS hold + progress ---------- */
+const sosBtn = $('sos-button');
+sosBtn.style.touchAction = 'none';            // stops phones scrolling / selecting while holding
+sosBtn.style.userSelect = 'none'; sosBtn.style.webkitUserSelect = 'none'; sosBtn.style.webkitTouchCallout = 'none';
+let holdInterval = null, holdTicks = 0, sending = false;
+const TICK_MS = 50, TICKS_NEEDED = Math.ceil(ACTIVATION_MS / TICK_MS);
+
+function resetRing() { progressCircle.style.strokeDashoffset = CIRCUMFERENCE; $('progress-ring').classList.add('hidden'); }
+function startSOSHold() {
+  if (holdInterval || sending) return;
+  holdTicks = 0; $('progress-ring').classList.remove('hidden');
+  holdInterval = setInterval(() => {
+    holdTicks++;
+    const prog = Math.min(1, holdTicks / TICKS_NEEDED);
+    progressCircle.style.strokeDashoffset = CIRCUMFERENCE - prog * CIRCUMFERENCE;
+    if (prog >= 1) {
+      clearInterval(holdInterval); holdInterval = null;
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      $('confirmModal').classList.remove('hidden');
+      setTimeout(resetRing, 150);
+    }
+  }, TICK_MS);
+}
+function cancelSOSHold() {
+  if (!holdInterval) return;
+  clearInterval(holdInterval); holdInterval = null; resetRing();
+  toast('Keep holding for 3 seconds to activate SOS');
+}
+sosBtn.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  try { sosBtn.setPointerCapture(e.pointerId); } catch (_) {}
+  startSOSHold(); e.preventDefault();
+});
+['pointerup', 'pointercancel'].forEach(ev => sosBtn.addEventListener(ev, cancelSOSHold));
+sosBtn.addEventListener('contextmenu', e => e.preventDefault());
+sosBtn.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); startSOSHold(); } });
+sosBtn.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') cancelSOSHold(); });
+
+$('cancel-send').addEventListener('click', () => $('confirmModal').classList.add('hidden'));
+$('confirm-send').addEventListener('click', async () => {
+  $('confirmModal').classList.add('hidden');
+  if (mediaRecorder && mediaRecorder.state === 'recording') toast('Finishing your voice note…', 4000);
+  await stopRecording();    // still recording? stop it so the voice note is included
+  if (cameraStream && !snapshotBlob) { toast('Capturing your photo…', 3000); await takeSnapshot(); } // camera open but no photo taken yet
+  await sendSOS();
+});
+
+/* ---------- Message / payload ---------- */
+function inferType(text) {
+  const d = text.toLowerCase();
+  if (/fire|smoke|burn/.test(d)) return 'fire';
+  if (/medic|heart|bleed|injur|hurt|ambulance|faint|breath|unconscious|pain/.test(d)) return 'medical';
+  if (/accident|crash|collision/.test(d)) return 'accident';
+  if (/police|attack|robber|theft|follow|harass|threat|assault|kidnap|unsafe/.test(d)) return 'safety';
+  if (/flood|earthquake|storm|cyclone|landslide/.test(d)) return 'disaster';
+  return 'general';
+}
+// who is logged in + their saved Medical ID (cached by the dashboard; only used when they chose to include it)
+function authHeaders() { try { const A = window.SahaytaAuth; return A && A.isLoggedIn() && A.getToken() ? { Authorization: 'Bearer ' + A.getToken() } : {}; } catch (_) { return {}; } }
+function medicalBrief() {
+  try {
+    const A = window.SahaytaAuth; const u = A && A.isLoggedIn() ? A.getUser() : null; if (!u) return '';
+    const c = JSON.parse(localStorage.getItem('sahayta_medical') || 'null');
+    if (!c || String(c.userId) !== String(u.id) || !c.data || c.data.includeInSos === false) return '';
+    const m = c.data;
+    return [m.bloodGroup && ('Blood group ' + m.bloodGroup), m.allergies && ('Allergies: ' + m.allergies), m.conditions && ('Conditions: ' + m.conditions), m.medicines && ('Medicines: ' + m.medicines)].filter(Boolean).join(', ').slice(0, 220);
+  } catch (_) { return ''; }
+}
+// the logged-in user's name (empty when nobody is signed in — SOS never requires a login)
+function signedInName() { try { const u = window.SahaytaAuth && SahaytaAuth.isLoggedIn() ? SahaytaAuth.getUser() : null; return u && u.name ? String(u.name) : ''; } catch (_) { return ''; } }
+function includedContacts() { return Array.from(selectedContacts).map(i => contacts[i]).filter(Boolean); }
+function mapsLink() { return loc.lat !== null ? `https://maps.google.com/?q=${loc.lat},${loc.lng}` : ''; }
+let shareLink = '';
+let chatSent = [];
+// runs before the chat clears its box
+const rememberChat = e => { const i = document.getElementById('offline-chat-input'); if (i && i.value.trim() && (e.target.id === 'offline-chat-send' || (e.target === i && e.key === 'Enter'))) chatSent.push({ text: i.value.trim(), at: Date.now() }); };
+document.addEventListener('click', rememberChat, true);
+document.addEventListener('keydown', rememberChat, true);
+function buildMessage() {
+  const description = $('incident-description').value.trim();
+  const parts = ['SOS - I need help'];
+  const me = signedInName(); if (me) parts.push(`From: ${me}`);
+  if (description) parts.push(description);
+  // also include what was typed (or sent in the last 10 minutes) in the chat box
+  const typed = [...chatSent.filter(m => Date.now() - m.at < 600000).map(m => m.text), $('offline-chat-input').value.trim()].filter(Boolean).join(', ');
+  if (typed && typed !== description) parts.push(typed.slice(-300));
+  const med = medicalBrief(); if (med) parts.push(`Medical: ${med}`);
+  if (loc.source === 'default') parts.push('Location unknown (GPS unavailable). Please call me.');
+  else if (loc.lat !== null) parts.push(`Location: ${mapsLink()}`);
+  if (loc.address && loc.address !== 'Detected location') parts.push(loc.address);
+  // first link in the message = the one WhatsApp previews
+  if (shareLink) parts.splice(1, 0, `Photo/voice (48h): ${shareLink}`);
+  parts.push('Sent via Sahayta SOS');
+  return parts.join(' | ');
+}
+function sosFields() {
+  const description = $('incident-description').value.trim() || 'Emergency SOS';
+  const included = includedContacts();
+  return {
+    timestamp: new Date().toISOString(),
+    phone: normalizePhone(localStorage.getItem('phone')) || included[0]?.phone || 'NA',
+    emergency: inferType(description),
+    description,
+    userName: signedInName(),
+    includeMedical: !!medicalBrief(),
+    latitude: loc.lat, longitude: loc.lng, locationSource: loc.source,
+    address: loc.address || $('auto-address').textContent || '',
+    contacts: included
+  };
+}
+
+/* ---------- Network: try every backend address, never lose the SOS ---------- */
+async function post(base, { fields, withMedia, blobs }) {
+  let aud = blobs ? blobs.audio : audioBlob; const img = blobs ? blobs.image : snapshotBlob;
+  const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    let init;
+    if (withMedia && (aud || img)) {
+      // Vercel rejects uploads over 4.5 MB: keep the photo and leave out a very long recording
+      if (aud && aud.size + (img ? img.size : 0) > 4000000) { aud = null; toast('Recording too long to upload — sent without it'); }
+      const form = new FormData();
+      Object.entries(fields).forEach(([k, v]) => { if (v !== null && v !== undefined) form.append(k, typeof v === 'object' ? JSON.stringify(v) : v); });
+      if (aud) form.append('audio', aud, 'voice.' + (/mp4|m4a|aac/.test(aud.type) ? 'm4a' : /ogg/.test(aud.type) ? 'ogg' : 'webm'));
+      if (img) form.append('image', img, 'snapshot.jpg');
+      init = { method: 'POST', body: form, signal: ctrl.signal, headers: authHeaders() };
+    } else {
+      init = { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, authHeaders()), body: JSON.stringify(fields), signal: ctrl.signal };
+    }
+    const res = await fetch(`${base}/api/sos`, init);
+    const data = await res.json().catch(() => ({}));
+    return { reached: true, ok: res.ok && data.success !== false, data, status: res.status };
+  } catch (e) {
+    return { reached: false, ok: false, data: {}, error: e };
+  } finally { clearTimeout(timer); }
+}
+
+async function deliver(fields) {
+  const hasMedia = !!(audioBlob || snapshotBlob);
+  let last = { reached: false, ok: false, data: {} };
+  for (const base of API_BASES) {
+    let r = await post(base, { fields, withMedia: true });
+    if (!r.ok && r.reached && hasMedia) r = await post(base, { fields, withMedia: false }); // attachment problem -> still send the text
+    last = r;
+    if (r.ok) return r;
+    if (r.reached) break; // server answered with an error, other addresses won't differ
+  }
+  return last;
+}
+
+async function sendSOS() {
+  if (sending) return;
+  sending = true; sosBtn.disabled = true; toast('Sending SOS…', 10000);
+  try {
+    if (loc.source !== 'manual') await detectLocation(4000); // fresh fix if possible, otherwise Delhi
+    const fields = sosFields();
+    const r = await deliver(fields);
+    if (!r.ok) savePending(fields);
+    if (snapshotBlob) $('camera-status').textContent = r.ok ? 'Snapshot sent with SOS ✓' : 'Snapshot saved — sends when the server is back';
+    if (audioBlob) $('audio-status').textContent = r.ok ? 'Recording sent with SOS ✓' : 'Recording saved — sends when the server is back';
+    showResult(r, fields);
+    showNotification(r.ok ? '🚨 SOS sent' : '🚨 SOS not delivered', { body: r.ok ? 'SOS saved. Now send WhatsApp or SMS, or call 112.' : 'Use SMS / WhatsApp / call 112.', requireInteraction: true });
+  } catch (e) {
+    console.error('sendSOS crashed', e);
+    showResult({ ok: false, data: {} }, sosFields());
+  } finally { sending = false; sosBtn.disabled = false; }
+}
+
+/* ---------- Retry queue: unsent SOS goes out as soon as the server is back ---------- */
+const PENDING_KEY = 'sahayta_pending_sos';
+const blobToDataURL = b => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(null); r.readAsDataURL(b); });
+async function savePending(fields) {
+  const media = {};
+  try {
+    if (snapshotBlob) media.image = await blobToDataURL(snapshotBlob);
+    if (audioBlob && audioBlob.size < 1500000) media.audio = await blobToDataURL(audioBlob);
+  } catch (_) {}
+  const base = { fields, ts: Date.now() };
+  try { localStorage.setItem(PENDING_KEY, JSON.stringify({ ...base, media })); }
+  catch (_) { try { localStorage.setItem(PENDING_KEY, JSON.stringify(base)); } catch (__) {} } // storage full -> text only
+}
+let retrying = false;
+async function retryPending() {
+  if (retrying) return; retrying = true;
+  try {
+    const raw = localStorage.getItem(PENDING_KEY); if (!raw) return;
+    const { fields, ts, media } = JSON.parse(raw);
+    if (Date.now() - ts > 2 * 3600 * 1000) { localStorage.removeItem(PENDING_KEY); return; } // too old to be useful
+    const blobs = {};
+    if (media && media.image) blobs.image = await (await fetch(media.image)).blob();
+    if (media && media.audio) blobs.audio = await (await fetch(media.audio)).blob();
+    for (const base of API_BASES) {
+      const r = await post(base, { fields, withMedia: !!(blobs.image || blobs.audio), blobs });
+      if (r.ok) { localStorage.removeItem(PENDING_KEY); toast('✅ Earlier SOS was delivered'); showNotification('SOS delivered', { body: 'Your earlier SOS reached the server.' }); return; }
+      if (r.reached) return;
+    }
+  } catch (_) {} finally { retrying = false; }
+}
+if (!SAFE) { setTimeout(retryPending, 2000); setInterval(retryPending, 20000); window.addEventListener('online', retryPending); }
+
+/* ---------- Result panel (SMS / WhatsApp / 112) ---------- */
+function ensureResultModal() {
+  let m = $('resultModal'); if (m) return m;
+  m = document.createElement('div');
+  m.id = 'resultModal';
+  m.className = 'fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 p-4';
+  m.innerHTML = `<div class="bg-white p-6 rounded-lg w-full max-w-md shadow-lg" style="max-height:90vh;overflow-y:auto">
+      <h3 id="result-title" class="text-xl font-bold mb-2"></h3>
+      <p id="result-text" class="text-text-secondary mb-4"></p>
+      <div id="result-links" class="space-y-2 mb-4"></div>
+      <div class="flex justify-end"><button id="close-result" class="bg-surface py-2 px-4 rounded">Close</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#close-result').addEventListener('click', () => m.classList.add('hidden'));
+  return m;
+}
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+function smsHref(phones, body) { return `sms:${phones.join(',')}${isIOS ? '&' : '?'}body=${body}`; }
+
+const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+function showSharePanel({ title, text, message, list, autoOpenSms, media }) {
+  const m = ensureResultModal();
+  const body = encodeURIComponent(message);
+  const phones = (list || []).map(c => normalizePhone(c.phone)).filter(Boolean);
+  m.querySelector('#result-title').textContent = title;
+  m.querySelector('#result-text').style.display = ''; m.querySelector('#result-text').textContent = text;
+  const box = m.querySelector('#result-links'); box.innerHTML = '';
+  const link = (href, label, cls, newTab) => {
+    const a = document.createElement('a'); a.href = href; a.textContent = label;
+    a.className = `block text-center font-semibold py-3 px-4 rounded-lg ${cls}`;
+    if (newTab) { a.target = '_blank'; a.rel = 'noopener'; }
+    box.appendChild(a);
+  };
+  if (media && (media.image || media.audio)) addMediaBlock(box, media, message);
+  link('tel:112', '📞 Call 112 (Emergency)', 'bg-accent-600 text-white');
+  if (phones.length) link(smsHref(phones, body), `💬 SMS all contacts (${phones.length})`, 'bg-surface text-text-primary');
+  (list || []).forEach(c => {
+    const p = normalizePhone(c.phone); if (!p) return;
+    link(`https://wa.me/${p.replace(/^\+/, '')}?text=${body}`, `WhatsApp ${c.name}`, 'bg-surface text-text-primary', true);
+  });
+  if (!phones.length) { const p = document.createElement('p'); p.className = 'text-sm text-text-secondary'; p.textContent = 'No contacts selected — add emergency contacts so they can be messaged.'; box.appendChild(p); }
+  m.classList.remove('hidden');
+  if (autoOpenSms && isMobile && !SAFE && phones.length) { try { window.location.href = smsHref(phones, body); } catch (_) {} } // opens the phone's SMS app, text pre-filled
+}
+
+function fileFor(blob, base) {
+  const t = (blob.type || '').split(';')[0];
+  const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'audio/webm': 'webm', 'audio/mp4': 'm4a', 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3', 'audio/wav': 'wav' }[t] || 'bin';
+  return new File([blob], `${base}.${ext}`, { type: t || 'application/octet-stream' });
+}
+// shows the photo that went with the SOS and lets the user hand it (and the voice note) to WhatsApp / Messages etc.
+function addMediaBlock(box, media, message) {
+  const wrap = document.createElement('div');
+  wrap.className = 'bg-surface rounded-lg p-3';
+  wrap.style.textAlign = 'center';
+  if (media.image) {
+    const img = document.createElement('img');
+    img.src = URL.createObjectURL(media.image); img.alt = 'Photo sent with SOS';
+    img.className = 'rounded'; img.style.cssText = 'max-height:140px;max-width:100%;margin:0 auto 8px;display:block';
+    wrap.appendChild(img);
+  }
+  const cap = document.createElement('p');
+  cap.className = 'text-sm text-text-secondary mb-2';
+  cap.textContent = [media.image ? '📷 Photo' : '', media.audio ? '🎤 Voice note' : ''].filter(Boolean).join(' + ') + ' attached to this SOS';
+  wrap.appendChild(cap);
+  const files = [media.image && fileFor(media.image, 'sos-photo'), media.audio && fileFor(media.audio, 'sos-voice-note')].filter(Boolean);
+  // Step 1 copies the photo, step 2 opens WhatsApp with the text; paste with Ctrl+V
+  const style = 'display:block;width:100%;box-sizing:border-box;text-align:center;font-weight:700;padding:12px;margin-top:8px;border-radius:8px;border:2px solid #15803d;background:#15803d;color:#fff;cursor:pointer';
+  const add = (tag, text) => { const e = document.createElement(tag); e.textContent = text; e.style.cssText = style; wrap.appendChild(e); return e; };
+  const openWa = () => { const w = add('a', '2. Open WhatsApp with the message'); w.href = 'https://wa.me/?text=' + encodeURIComponent(message); w.target = '_blank'; w.rel = 'noopener'; };
+  const note = document.createElement('p'); note.setAttribute('role', 'status');
+  if (media.image) {
+    const copy = add('button', '1. Copy photo'); copy.type = 'button';
+    copy.addEventListener('click', async () => {
+      try {
+        const png = createImageBitmap(media.image).then(bmp => new Promise(res => { const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0); c.toBlob(res, 'image/png'); }));
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+        note.textContent = 'Photo copied. Open WhatsApp, pick the chat, send the message, then press Ctrl+V and send the photo.';
+      } catch (_) {
+        note.textContent = 'Could not copy. Use "Save photo" and attach it in WhatsApp.';
+        const d = add('a', 'Save photo'); d.href = URL.createObjectURL(media.image); d.download = 'sos-photo.jpg';
+      }
+      openWa();
+    }, { once: true });
+  } else openWa();
+  if (media.audio) {
+    const file = fileFor(media.audio, 'sos-voice-note');
+    const d = add('a', 'Save voice note (attach it in WhatsApp)'); d.href = URL.createObjectURL(file); d.download = file.name;
+  }
+  wrap.appendChild(note);
+  box.appendChild(wrap);
+}
+
+function showResult(r, fields) {
+  const auto = r.ok && r.data && r.data.smsSent > 0;
+  const url = (r.ok && r.data && r.data.shareUrl) || '';
+  // a localhost link cannot open on anyone else's phone, so it is left out of the message
+  shareLink = /\/\/(localhost|127\.|\[::1\])/.test(url) ? '' : url;
+  showSharePanel({
+    title: r.ok ? '✅ SOS sent' : '⚠️ Server unreachable — SOS queued',
+    text: r.ok
+      ? (auto ? `Alert recorded and SMS sent automatically to ${r.data.smsSent} contact(s).`
+              : 'Alert and location recorded' + (r.data && r.data.linkedToAccount ? ' and saved to your account (see "My Recent SOS Alerts" on the dashboard)' : '') + (r.data && r.data.medicalIncluded ? ', with your Medical ID' : '') + '. Now send the text to your contacts (SMS app is opening — or use the buttons):')
+      : 'Your SOS will be re-sent automatically when the server is reachable. Message your contacts now or call 112:',
+    message: buildMessage(),
+    list: fields.contacts || [],
+    autoOpenSms: !auto && !(snapshotBlob || audioBlob),
+    media: (snapshotBlob || audioBlob) ? { image: snapshotBlob, audio: audioBlob } : null
+  });
+  shareLink = ''; // so chat or later messages never carry an old link
+  if (url) {
+    const a = Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener', textContent: 'Preview photo / voice link' });
+    a.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:100000;background:#fff;color:#1d4ed8;padding:10px 14px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.3)';
+    document.body.appendChild(a); setTimeout(() => a.remove(), 120000);
+  }
+}
+
+/* Text the saved contacts (used by the offline chat). Returns how many the server texted itself. */
+async function textContacts(message) {
+  const list = includedContacts();
+  const fields = { text: message, phone: normalizePhone(localStorage.getItem('phone')) || 'NA', latitude: loc.lat, longitude: loc.lng, contacts: list };
+  for (const base of API_BASES) {
+    const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 6000);
+    try {
+      const res = await fetch(`${base}/api/sos/message`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fields), signal: ctrl.signal });
+      const data = await res.json().catch(() => ({}));
+      return { list, smsSent: res.ok ? (data.smsSent || 0) : 0 };
+    } catch (_) { /* try next address */ } finally { clearTimeout(timer); }
+  }
+  return { list, smsSent: 0 };
+}
+
+
+/* ---------- Footer links: Volunteer / Privacy Policy / Terms of Service / Contact ---------- */
+// Optional: set window.SAHAYTA_CONTACT = { email: 'team@yourdomain.com', whatsapp: '919XXXXXXXXX' } before this script to show them under Contact.
+const TEAM = window.SAHAYTA_CONTACT || {};
+const P = t => `<p class="text-sm text-text-secondary mb-2">${t}</p>`;
+const H = t => `<h4 class="font-semibold text-text-primary mt-3 mb-1">${t}</h4>`;
+const DOCS = {
+  volunteer: {
+    title: '🤝 Volunteer',
+    html: P('Volunteers make Sahayta useful in the first minutes of a crisis. You can help by:') +
+      '<ul class="text-sm text-text-secondary mb-3" style="list-style:disc;padding-left:20px"><li>Verifying reports in the Community Verification Center</li><li>Keeping your own emergency contacts up to date and encouraging family and neighbours to do the same</li><li>Joining the offline emergency chat when people nearby need help</li></ul>' +
+      '<a class="block text-center font-semibold py-3 px-4 rounded-lg bg-accent-600 text-white" href="communication_verification_centre.html">Open Verification Center</a>'
+  },
+  privacy: {
+    title: '🔒 Privacy Policy',
+    html: P('A plain-language summary of how this page handles your information.') +
+      H('Stored on your device') + P('Your emergency contacts, your phone number if you entered one, and — only if the server was unreachable — your last unsent SOS (kept for up to 2 hours so it can be delivered later). Remove contacts any time with “Remove”; clearing your browser data erases everything else.') +
+      H('Sent when you trigger an SOS') + P('Your location (GPS, a manually entered place, or the New Delhi default if GPS is unavailable), your description, the contacts you selected, your phone number, the time, and any photo or voice note you attached. This goes to the Sahayta server so responders can see it.') +
+      H('Offline chat') + P('Messages are relayed to people on the same Wi-Fi/hotspot. The relay keeps only the last 50 messages in memory.') +
+      H('Other services') + P('OpenStreetMap is asked for a street address for your coordinates. Google Maps links open on request. SMS and WhatsApp are used only when you tap those buttons — or automatically if the site operator has enabled an SMS provider.') +
+      P('<em>This is a summary of how the page works, not legal advice. Have it reviewed before a public launch.</em>')
+  },
+  terms: {
+    title: '📄 Terms of Service',
+    html: H('1. Not a replacement for emergency services') + P('Sahayta helps you alert contacts and responders. In immediate danger, call 112 first.') +
+      H('2. No guarantee of delivery') + P('Alerts depend on your network, GPS and the apps you use. If GPS is unavailable the page shows an approximate default location (New Delhi) — check it before relying on it.') +
+      H('3. Use responsibly') + P('Do not send false alerts or use Sahayta to harass anyone. Only add contacts who agree to be contacted in an emergency.') +
+      H('4. Changes') + P('These terms may change as the platform grows; the latest version is always shown here.')
+  },
+  contact: {
+    title: '✉️ Contact',
+    html: P('For emergencies, do not wait for us — call a helpline directly:') +
+      '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px" class="mb-3">' +
+      [['112', 'All emergencies'], ['100', 'Police'], ['101', 'Fire'], ['102', 'Ambulance'], ['108', 'Emergency ambulance'], ['1091', 'Women helpline']]
+        .map(([n, l]) => `<a class="block text-center rounded-lg bg-white border-2 border-surface-100 py-2 px-2 text-text-primary" href="tel:${n}"><b>${n}</b><br><span class="text-xs text-text-secondary">${l}</span></a>`).join('') + '</div>' +
+      (TEAM.email ? `<a class="block text-center font-semibold py-3 px-4 rounded-lg bg-accent-600 text-white mb-2" href="mailto:${escapeHTML(TEAM.email)}">✉️ Email the Sahayta team</a>` : '') +
+      (TEAM.whatsapp ? `<a class="block text-center font-semibold py-3 px-4 rounded-lg bg-surface text-text-primary" target="_blank" rel="noopener" href="https://wa.me/${escapeHTML(String(TEAM.whatsapp).replace(/\D/g, ''))}">WhatsApp the team</a>` : '')
+  }
+};
+function openDoc(key) {
+  const d = DOCS[key]; if (!d) return;
+  const m = ensureResultModal();
+  m.querySelector('#result-title').textContent = d.title;
+  m.querySelector('#result-text').style.display = 'none';
+  m.querySelector('#result-links').innerHTML = d.html;
+  m.querySelector('.bg-white').scrollTop = 0;
+  m.classList.remove('hidden');
+}
+document.querySelectorAll('footer a').forEach(a => {
+  const key = { 'Volunteer': 'volunteer', 'Privacy Policy': 'privacy', 'Terms of Service': 'terms', 'Contact': 'contact' }[a.textContent.trim()];
+  if (!key) return;
+  a.setAttribute('href', '#' + key);
+  a.addEventListener('click', e => { e.preventDefault(); openDoc(key); });
+});
+if (DOCS[location.hash.slice(1)]) openDoc(location.hash.slice(1));
+
+/* beforeunload safety */
+window.addEventListener('beforeunload', e => {
+  if ((mediaRecorder && mediaRecorder.state !== 'inactive') || cameraStream || holdInterval) { e.preventDefault(); e.returnValue = ''; }
+});
+
+/* expose some things for console debugging */
+window._sahayta = { sendSOS, buildMessage, loc, contacts, API_BASES, finishVoice };
+</script>
+<script>
+/* =========================
+   OFFLINE EMERGENCY CHAT
+   - Same Wi-Fi / hotspot: relayed through ws://<this host>:3001 (started by server.js)
+   - Relay not reachable: still works between tabs on this device, and reconnects by itself
+   ========================= */
+let offlineSocket = null;
+
+function initOfflineChat() {
+  const chatBox = document.getElementById("offline-chat-box");
+  const input = document.getElementById("offline-chat-input");
+  const sendBtn = document.getElementById("offline-chat-send");
+
+  const host = (location.protocol === "file:" || !location.hostname) ? "localhost" : location.hostname;
+  const WS_URL = window.SAHAYTA_CHAT_URL || `ws://${host}:3001`;
+
+  // "Also text my saved contacts" tick-box, placed under the message row
+  const hint = sendBtn.parentElement.nextElementSibling;
+  const wrap = document.createElement("label");
+  wrap.className = "flex items-center gap-2 text-sm text-text-secondary mt-2";
+  wrap.innerHTML = '<input type="checkbox" id="chat-also-sms"> <span>Also text my saved contacts</span>';
+  sendBtn.parentElement.parentElement.insertBefore(wrap, hint || null);
+  const alsoSms = wrap.querySelector("input");
+  alsoSms.checked = localStorage.getItem("sahayta_chat_sms") !== "0";
+  alsoSms.addEventListener("change", () => localStorage.setItem("sahayta_chat_sms", alsoSms.checked ? "1" : "0"));
+
+  let connected = false, retries = 0, timer = null, placeholderCleared = false, lastNotice = "";
+  const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("sahayta-offline-chat") : null;
+
+  function appendOfflineMsg(text, isNotice) {
+    if (!placeholderCleared && !isNotice) { chatBox.innerHTML = ""; placeholderCleared = true; }
+    const div = document.createElement("div");
+    div.textContent = text;
+    div.className = isNotice ? "mb-1 text-text-tertiary" : "mb-1";
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+  function notice(text) { if (text === lastNotice) return; lastNotice = text; appendOfflineMsg(text, true); }
+
+  function connect() {
+    clearTimeout(timer);
+    try { offlineSocket = new WebSocket(WS_URL); }
+    catch (err) { console.error("Offline chat failed:", err); scheduleRetry(); return; }
+
+    offlineSocket.onopen = () => { connected = true; retries = 0; notice("🟢 Chat connected — everyone on this Wi-Fi / hotspot sees your messages"); showJoinLink(); };
+    offlineSocket.onmessage = (event) => { appendOfflineMsg(event.data); };
+    offlineSocket.onerror = () => {};   // onclose always follows
+    offlineSocket.onclose = () => {
+      const was = connected; connected = false;
+      notice(was ? "⚠️ Offline chat disconnected — reconnecting…" : "🟡 Chat server not reachable — messages stay on this device until it is");
+      scheduleRetry();
+    };
+  }
+  function scheduleRetry() {
+    clearTimeout(timer);
+    timer = setTimeout(connect, Math.min(30000, 2000 * Math.pow(2, retries++)));
+  }
+
+  // tell the user what nearby phones should open (only needed when this page is opened as "localhost")
+  let joinShown = false;
+  async function showJoinLink() {
+    if (joinShown || !/^(localhost|127\.0\.0\.1)$/.test(location.hostname || "localhost")) return;
+    joinShown = true;
+    for (const base of API_BASES) {
+      try {
+        const res = await fetch(`${base}/api/sos/lan`); const data = await res.json();
+        if (data.urls && data.urls.length) { notice(`📡 Nearby phones can join the chat by opening: ${data.urls[0]}`); return; }
+      } catch (_) {}
+    }
+  }
+
+  // messages from other tabs on this device (used when the relay is down)
+  if (channel) channel.onmessage = (e) => appendOfflineMsg(e.data);
+
+  async function textSavedContacts(msg) {
+    if (!alsoSms.checked) return;
+    const list = includedContacts();
+    if (!list.length) { toast("Add an emergency contact to also text them"); return; }
+    const where = loc.lat !== null ? ` | Location${loc.source === "default" ? " (approx.)" : ""}: ${mapsLink()}` : "";
+    const message = `🚨 ${msg}${where} | Sahayta chat`;
+    const r = await textContacts(`🚨 ${msg}`);
+    if (r.smsSent > 0) { toast(`SMS sent to ${r.smsSent} contact(s)`); return; }
+    showSharePanel({
+      title: "💬 Sent to people nearby",
+      text: "Now send the same message to your saved contacts:",
+      message, list, autoOpenSms: isMobile
+    });
+  }
+
+  function sendOfflineMessage() {
+    const msg = input.value.trim();
+    if (!msg) return;
+    const payload = `🚨 ${msg}`;
+    if (offlineSocket && offlineSocket.readyState === 1) {
+      offlineSocket.send(payload);          // the relay echoes it back to everyone, including us
+    } else {
+      appendOfflineMsg(payload);            // show it immediately
+      if (channel) channel.postMessage(payload);
+    }
+    input.value = "";
+    textSavedContacts(msg);   // nearby people got it above; saved contacts get it by SMS / WhatsApp
+  }
+
+  sendBtn.addEventListener("click", sendOfflineMessage);
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") sendOfflineMessage(); });
+
+  if (typeof SAFE !== "undefined" && SAFE) { notice("Safe mode: chat server connection is off"); return; }
+  connect();
+}
+
+window.addEventListener("load", initOfflineChat);
+</script>
+
+  <script src="sahayta-auth.js"></script>
+  <script src="sahayta-layout.js"></script>
+</body>
+</html>

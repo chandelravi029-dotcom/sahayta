@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Crisis Dashboard - Sahayta Crisis Response</title>
+    <link rel="stylesheet" href="../css/main.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <script type="module" async src="https://static.rocket.new/rocket-web.js?_cfg=https%3A%2F%2Fsahaytacr9564back.builtwithrocket.new&_be=https%3A%2F%2Fapplication.rocket.new&_v=0.1.9"></script>
+  <script type="module" defer src="https://static.rocket.new/rocket-shot.js?v=0.0.1"></script>
+
+  <!-- Dashboard styles (own classes, so the page looks right even when a Tailwind class is missing from main.css) -->
+  <style>
+    [hidden]{display:none!important}
+    .db-muted{color:#718096;font-size:.85rem;margin:0}
+    .db-link{background:none;border:0;padding:4px 6px;font:inherit;font-size:.85rem;font-weight:600;color:#2B6CB0;cursor:pointer;border-radius:6px}
+    .db-link:hover{background:#EBF8FF}
+
+    /* buttons */
+    .db-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:10px;border:1px solid transparent;font:inherit;font-weight:600;font-size:.95rem;line-height:1.2;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,box-shadow .15s,transform .1s}
+    .db-btn:active{transform:translateY(1px)}
+    .db-btn:disabled{opacity:.6;cursor:not-allowed}
+    .db-btn:focus-visible,.db-link:focus-visible,.db-chip:focus-visible{outline:3px solid #90CDF4;outline-offset:2px}
+    .db-btn-primary{background:#2B6CB0;color:#fff}.db-btn-primary:hover:not(:disabled){background:#2C5282}
+    .db-btn-danger{background:#DC2626;color:#fff;box-shadow:0 2px 10px rgba(220,38,38,.3)}.db-btn-danger:hover{background:#B91C1C}
+    .db-btn-ghost{background:#fff;color:#2B6CB0;border-color:#BEE3F8}.db-btn-ghost:hover:not(:disabled){background:#EBF8FF;border-color:#90CDF4}
+    .db-btn-soft{background:#EDF2F7;color:#2D3748}.db-btn-soft:hover:not(:disabled){background:#E2E8F0}
+    .db-btn-warn{background:#D97706;color:#fff}.db-btn-warn:hover{background:#B45309}
+    .db-btn-block{display:flex;width:100%}
+
+    /* status pills */
+    .db-pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;font-size:.82rem;font-weight:600;white-space:nowrap}
+    .db-pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.9}
+    .db-pill-ok{background:#C6F6D5;color:#276749}.db-pill-warn{background:#FEEBC8;color:#9C4221}.db-pill-bad{background:#FED7D7;color:#9B2C2C}.db-pill-idle{background:#EDF2F7;color:#4A5568}
+    .db-pill-live::before{animation:dbPulse 1.6s infinite}
+    @keyframes dbPulse{0%,100%{opacity:1}50%{opacity:.3}}
+    @media(prefers-reduced-motion:reduce){.db-pill-live::before{animation:none}}
+
+    /* cards + sections */
+    .db-card{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:22px;box-shadow:0 1px 3px rgba(15,23,42,.05),0 10px 24px -14px rgba(15,23,42,.12)}
+    .db-section{margin-bottom:32px}
+    .db-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+    .db-section-title h2{margin:0;font-size:1.4rem;font-weight:800;color:#1A202C;letter-spacing:-.01em}
+    .db-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .db-stack{display:grid;gap:12px}
+
+    /* hero + stat tiles */
+    .db-hero{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:20px}
+    .db-hello h1{margin:0;font-size:1.8rem;font-weight:800;letter-spacing:-.02em;color:#1A202C}
+    .db-hello p{margin:6px 0 0;color:#4A5568}
+    .db-hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+    .db-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:28px}
+    @media(max-width:1000px){.db-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:420px){.db-stats{grid-template-columns:1fr}}
+    .db-stat{display:flex;align-items:center;gap:14px;padding:16px;background:#fff;border:1px solid #E2E8F0;border-radius:14px;text-decoration:none;color:inherit;box-shadow:0 1px 2px rgba(15,23,42,.04);transition:border-color .15s,box-shadow .15s,transform .15s}
+    .db-stat:hover{border-color:#90CDF4;box-shadow:0 8px 20px -12px rgba(43,108,176,.35);transform:translateY(-1px)}
+    .db-stat-ic{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;background:#EBF8FF}
+    .db-stat-body{min-width:0}
+    .db-stat-label{display:block;font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#718096}
+    .db-stat-value{display:block;font-size:1.15rem;font-weight:800;color:#1A202C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .db-stat-sub{display:block;font-size:.8rem;color:#718096;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .tone-ok .db-stat-ic{background:#C6F6D5}.tone-ok .db-stat-value{color:#276749}
+    .tone-warn .db-stat-ic{background:#FEEBC8}.tone-warn .db-stat-value{color:#B45309}
+    .tone-bad .db-stat-ic{background:#FED7D7}.tone-bad .db-stat-value{color:#C53030}
+
+    /* location */
+    .db-loc{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+    .db-loc-main{display:flex;align-items:center;gap:14px;min-width:0;flex:1 1 280px}
+    .db-loc-ic{width:48px;height:48px;border-radius:14px;background:#EBF8FF;color:#2B6CB0;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .db-loc h2{margin:0;font-size:1.1rem;font-weight:700;color:#1A202C}
+    .db-loc p{margin:3px 0 0;font-size:.9rem;color:#4A5568}
+    .db-loc-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .db-coords{flex-basis:100%;border-top:1px solid #EDF2F7;padding-top:12px;margin-top:2px}
+    .db-coords p:last-child{margin:2px 0 0;font-weight:600;font-size:.92rem;color:#1A202C;font-variant-numeric:tabular-nums}
+
+    /* alert / feed cards */
+    .db-alert{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid #E2E8F0;border-left-width:4px;border-radius:12px;padding:14px 16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+    .db-alert.sev-high{border-left-color:#DC2626}.db-alert.sev-medium{border-left-color:#D97706}.db-alert.sev-low{border-left-color:#38A169}
+    .db-alert-ic{width:40px;height:40px;border-radius:50%;background:#EBF8FF;display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0}
+    .db-alert-body{min-width:0;flex:1}
+    .db-alert-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px}
+    .db-alert-title{font-weight:700;color:#1A202C}
+    .db-alert-msg{margin:0;color:#4A5568;font-size:.94rem;line-height:1.5;word-break:break-word}
+    .db-alert-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:.8rem;color:#718096}
+    .db-tag{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+    .db-tag-high{background:#FED7D7;color:#9B2C2C}.db-tag-medium{background:#FEEBC8;color:#9C4221}.db-tag-low{background:#C6F6D5;color:#276749}
+    .db-tag-ok{background:#C6F6D5;color:#276749}.db-tag-idle{background:#EDF2F7;color:#4A5568}
+    .db-empty{display:flex;align-items:center;gap:14px;background:#fff;border:1px dashed #CBD5E0;border-radius:12px;padding:18px}
+    .db-empty b{display:block;color:#1A202C}
+    .db-empty-ic{width:42px;height:42px;border-radius:50%;background:#C6F6D5;color:#276749;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+    .db-empty.is-error{border-color:#FEB2B2;background:#FFF5F5}.db-empty.is-error .db-empty-ic{background:#FED7D7;color:#9B2C2C}
+    .db-skeleton{height:74px;border-radius:12px;background:linear-gradient(90deg,#EDF2F7 25%,#F7FAFC 37%,#EDF2F7 63%);background-size:400% 100%;animation:dbShimmer 1.4s ease infinite}
+    @keyframes dbShimmer{0%{background-position:100% 50%}100%{background-position:0 50%}}
+    @media(prefers-reduced-motion:reduce){.db-skeleton{animation:none}}
+
+    /* AI triage */
+    .db-ai-head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+    .db-ai-head h2{margin:0;font-size:1.4rem;font-weight:800;color:#1A202C;display:flex;align-items:center;gap:10px}
+    .db-ai-head p{margin:6px 0 0;color:#4A5568;font-size:.92rem}
+    .db-badge{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:#EBF8FF;color:#2C5282;font-size:.8rem;font-weight:700}
+    .db-textarea{width:100%;min-height:120px;padding:14px;border:1px solid #CBD5E0;border-radius:12px;font:inherit;font-size:.97rem;line-height:1.5;color:#1A202C;resize:vertical;background:#fff;box-sizing:border-box}
+    .db-textarea:focus{outline:none;border-color:#2B6CB0;box-shadow:0 0 0 3px rgba(66,153,225,.3)}
+    .db-ai-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 14px}
+    .db-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .db-chip{border:1px solid #E2E8F0;background:#F7FAFC;color:#2D3748;padding:6px 12px;border-radius:999px;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
+    .db-chip:hover{background:#EBF8FF;border-color:#90CDF4;color:#2B6CB0}
+    .db-actions{display:flex;flex-wrap:wrap;gap:12px}
+    .db-status{margin-top:14px;font-size:.9rem;padding:10px 14px;border-radius:10px}
+    .db-status.info{background:#EBF8FF;color:#2C5282}.db-status.ok{background:#F0FFF4;color:#276749}.db-status.warn{background:#FFFAF0;color:#9C4221}.db-status.bad{background:#FFF5F5;color:#9B2C2C}
+    .db-result{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+    @media(max-width:640px){.db-result{grid-template-columns:1fr}}
+    .db-res{background:#F7FAFC;border:1px solid #EDF2F7;border-radius:12px;padding:14px}
+    .db-res.wide{grid-column:1/-1}
+    .db-res-label{display:block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#718096;margin-bottom:4px}
+    .db-res-value{display:block;font-weight:700;font-size:1.05rem;color:#1A202C}
+    .db-res-text{display:block;font-weight:600;color:#2D3748;line-height:1.5}
+    .db-res-soft{display:block;color:#4A5568;line-height:1.5}
+    .db-meter{height:8px;border-radius:999px;background:#E2E8F0;margin-top:8px;overflow:hidden}
+    .db-meter>span{display:block;height:100%;border-radius:999px;background:#38A169;transition:width .5s ease}
+    .db-fineprint{margin:16px 0 0;font-size:.78rem;color:#718096}
+    .sev-critical{color:#9B2C2C}.sev-high{color:#C53030}.sev-medium{color:#B45309}.sev-low{color:#276749}
+
+    /* threat */
+    .db-threat{background:linear-gradient(135deg,#EBF8FF 0%,#F0FFF4 100%);border:1px solid #E2E8F0;border-radius:16px;padding:22px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+    .db-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+    @media(max-width:760px){.db-tiles{grid-template-columns:1fr}}
+    .db-tile{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:14px 16px}
+    .db-tile-label{display:block;font-size:.8rem;color:#718096}
+    .db-tile-value{display:block;font-size:1.1rem;font-weight:700;color:#1A202C}
+    .db-tile-sub{display:block;font-size:.78rem;color:#718096;margin-top:2px}
+    .db-tile-ic{width:40px;height:40px;border-radius:50%;background:#EBF8FF;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+    .db-panel{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:16px}
+    .db-panel h3{margin:0 0 10px;font-size:1rem;font-weight:700;color:#1A202C}
+    .db-checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+    .db-checks li{display:flex;gap:10px;font-size:.92rem;color:#4A5568;line-height:1.45}
+    .db-checks li::before{content:"\2713";color:#059669;font-weight:800;flex-shrink:0}
+    .db-overall{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:14px 16px}
+    .db-overall b{font-size:1.15rem}
+
+    /* action cards + quick access + helplines */
+    .db-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+    @media(max-width:860px){.db-grid3{grid-template-columns:1fr}}
+    .db-act{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:24px;text-align:center;display:flex;flex-direction:column;align-items:center;box-shadow:0 1px 3px rgba(15,23,42,.05);transition:box-shadow .2s,transform .2s}
+    .db-act:hover{box-shadow:0 14px 28px -16px rgba(15,23,42,.25);transform:translateY(-2px)}
+    .db-act.is-sos{border:2px solid #FEB2B2;background:linear-gradient(180deg,#FFF5F5,#fff 60%)}
+    .db-act-ic{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+    .db-act h3{margin:0 0 6px;font-size:1.2rem;font-weight:800;color:#1A202C}
+    .db-act p{margin:0 0 18px;color:#4A5568;font-size:.93rem;line-height:1.5;flex:1}
+    .db-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+    @media(max-width:760px){.db-quick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .db-q{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:18px 12px;text-align:center;text-decoration:none;color:#1A202C;font-weight:600;font-size:.92rem;transition:border-color .15s,box-shadow .15s,transform .15s}
+    .db-q:hover{border-color:#90CDF4;box-shadow:0 10px 22px -14px rgba(43,108,176,.4);transform:translateY(-2px)}
+    .db-q-ic{width:48px;height:48px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:1.4rem}
+    .db-help{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+    @media(max-width:900px){.db-help{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:480px){.db-help{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .db-h{display:block;text-align:center;padding:14px 8px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;text-decoration:none;color:#4A5568;font-size:.78rem;transition:border-color .15s,background .15s}
+    .db-h b{display:block;font-size:1.3rem;color:#1A202C;margin-bottom:2px}
+    .db-h:hover{border-color:#FEB2B2;background:#FFF5F5}
+    .db-h.is-main b{color:#C53030}
+
+    /* forms (Medical ID) */
+    .db-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    @media(max-width:640px){.db-form{grid-template-columns:1fr}}
+    .db-form .wide{grid-column:1/-1}
+    .db-field label{display:block;font-size:.8rem;font-weight:700;color:#4A5568;margin-bottom:6px}
+    .db-input{width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #CBD5E0;border-radius:10px;font:inherit;font-size:.95rem;color:#1A202C;background:#fff}
+    .db-input:focus{outline:none;border-color:#2B6CB0;box-shadow:0 0 0 3px rgba(66,153,225,.3)}
+    textarea.db-input{resize:vertical}
+    .db-check{display:flex;align-items:center;gap:10px;font-size:.92rem;color:#2D3748;cursor:pointer}
+    .db-check input{width:18px;height:18px;accent-color:#2B6CB0}
+
+    /* SOS cards (history + responder desk) */
+    .db-chips-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .db-mini{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#EDF2F7;color:#4A5568;font-size:.76rem;font-weight:600}
+    .db-med{margin-top:10px;padding:10px 12px;border-radius:10px;background:#FFF5F5;border:1px solid #FED7D7;font-size:.88rem;color:#742A2A;line-height:1.5}
+    .db-med b.blood{display:inline-block;margin-right:8px;padding:1px 9px;border-radius:6px;background:#C53030;color:#fff}
+    .db-card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .db-btn-sm{padding:7px 14px;font-size:.85rem;border-radius:9px}
+    .db-media{margin-top:10px}.db-media img{max-width:100%;max-height:220px;border-radius:10px;border:1px solid #E2E8F0;display:block}.db-media audio{width:100%}
+    .db-alert.is-new{animation:dbFlash 2.4s ease}
+    @keyframes dbFlash{0%{box-shadow:0 0 0 0 rgba(220,38,38,.55)}100%{box-shadow:0 0 0 18px rgba(220,38,38,0)}}
+
+    /* safety tips */
+    .db-tip{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px}
+    .db-tip-ic{width:42px;height:42px;border-radius:12px;background:#EBF8FF;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+    .db-tip b{display:block;color:#1A202C;margin-bottom:3px}.db-tip span{font-size:.88rem;color:#4A5568;line-height:1.5}
+
+    /* toast */
+    .db-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#1A202C;color:#fff;padding:12px 18px;border-radius:12px;font-size:.92rem;box-shadow:0 12px 30px rgba(0,0,0,.3);z-index:2500;transition:opacity .25s,transform .25s;max-width:90vw}
+    .db-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+    /* connectivity */
+    .db-conn{display:flex;align-items:center;gap:14px;border-radius:14px;padding:14px 16px;border:1px solid #BEE3F8;background:#EBF8FF}
+    .db-conn.on{background:#F0FFF4;border-color:#C6F6D5}.db-conn.off{background:#FFFAF0;border-color:#FEEBC8}
+    .db-conn-ic{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+    .db-conn-body{flex:1;min-width:0}.db-conn-body b{display:block;color:#1A202C}.db-conn-body span{font-size:.88rem;color:#4A5568}
+  </style>
+  </head>
+<body class="bg-background min-h-screen">
+    <!-- Header Navigation (replaced by the shared Sahayta header when sahayta-layout.js loads) -->
+    <header class="bg-white shadow-essential border-b border-surface sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <svg class="h-8 w-8 text-primary-600" viewBox="0 0 32 32" fill="currentColor">
+                            <path d="M16 2L3 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7L16 2z"/>
+                            <path d="M14 14h4v4h-4z" fill="white"/>
+                            <path d="M12 10h8v2h-8z" fill="white"/>
+                            <path d="M12 20h8v2h-8z" fill="white"/>
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-xl font-bold text-text-primary">Sahayta</p>
+                        <p class="text-xs text-text-secondary">Crisis Response</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Menu -->
+                <nav class="hidden md:flex space-x-8">
+                    <a href="crisis_dashboard_homepage.html" class="text-primary-600 font-semibold border-b-2 border-primary-600 pb-1">Dashboard</a>
+                    <a href="live_crisis_intelligence_map.html" class="text-text-secondary hover:text-primary-600 transition-colors">Crisis Map</a>
+                    <a href="resource_directory_locator.html" class="text-text-secondary hover:text-primary-600 transition-colors">Resources</a>
+                    <a href="communication_verification_centre.html" class="text-text-secondary hover:text-primary-600 transition-colors">Community</a>
+                    <a href="emergency_prepared_academy.html" class="text-text-secondary hover:text-primary-600 transition-colors">Preparedness</a>
+                    <a href="sos_emergency_activation.html" class="text-text-secondary hover:text-primary-600 transition-colors">SOS</a>
+                </nav>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden">
+                    <button type="button" class="text-text-secondary hover:text-primary-600 focus:outline-none focus:text-primary-600" onclick="toggleMobileMenu()">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="md:hidden hidden bg-white border-t border-surface">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="crisis_dashboard_homepage.html" class="block px-3 py-2 text-primary-600 font-semibold bg-primary-50 rounded-md">Dashboard</a>
+                <a href="live_crisis_intelligence_map.html" class="block px-3 py-2 text-text-secondary hover:text-primary-600 hover:bg-primary-50 rounded-md transition-colors">Crisis Map</a>
+                <a href="resource_directory_locator.html" class="block px-3 py-2 text-text-secondary hover:text-primary-600 hover:bg-primary-50 rounded-md transition-colors">Resources</a>
+                <a href="communication_verification_centre.html" class="block px-3 py-2 text-text-secondary hover:text-primary-600 hover:bg-primary-50 rounded-md transition-colors">Community</a>
+                <a href="sos_emergency_activation.html" class="block px-3 py-2 text-text-secondary hover:text-primary-600 hover:bg-primary-50 rounded-md transition-colors">SOS</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ===== Welcome + quick actions ===== -->
+        <section class="db-hero" aria-label="Welcome">
+            <div class="db-hello">
+                <h1 id="dbGreeting">Welcome to Sahayta</h1>
+                <p id="dbSub">Your live safety overview.</p>
+            </div>
+            <div class="db-hero-actions">
+                <a class="db-btn db-btn-danger" href="sos_emergency_activation.html">&#9679; Send SOS</a>
+                <a class="db-btn db-btn-ghost" href="resource_directory_locator.html">Find help nearby</a>
+            </div>
+        </section>
+
+        <!-- ===== Status tiles ===== -->
+        <section class="db-stats" aria-label="Status overview">
+            <a class="db-stat" id="dbTileThreat" href="#threat">
+                <span class="db-stat-ic" aria-hidden="true">&#128737;&#65039;</span>
+                <span class="db-stat-body"><span class="db-stat-label">Threat level</span><span class="db-stat-value" id="dbStatThreat">Assessing&hellip;</span><span class="db-stat-sub" id="dbStatThreatSub">Checking conditions</span></span>
+            </a>
+            <a class="db-stat" id="dbTileAlerts" href="#alerts">
+                <span class="db-stat-ic" aria-hidden="true">&#128680;</span>
+                <span class="db-stat-body"><span class="db-stat-label">Active alerts</span><span class="db-stat-value" id="dbStatAlerts">&mdash;</span><span class="db-stat-sub" id="dbStatAlertsSub">Connecting&hellip;</span></span>
+            </a>
+            <a class="db-stat" id="dbTileArea" href="#location">
+                <span class="db-stat-ic" aria-hidden="true">&#128205;</span>
+                <span class="db-stat-body"><span class="db-stat-label">Your area</span><span class="db-stat-value" id="dbStatArea">Not detected</span><span class="db-stat-sub" id="dbStatAreaSub">Tap to set location</span></span>
+            </a>
+            <a class="db-stat" id="dbTileContacts" href="sos_emergency_activation.html#contacts-grid">
+                <span class="db-stat-ic" aria-hidden="true">&#128101;</span>
+                <span class="db-stat-body"><span class="db-stat-label">Emergency contacts</span><span class="db-stat-value" id="dbStatContacts">0</span><span class="db-stat-sub" id="dbStatContactsSub">Add people to alert</span></span>
+            </a>
+        </section>
+
+        <!-- ===== Current location ===== -->
+        <section class="db-section" id="location" aria-label="Current location">
+            <div class="db-card db-loc">
+                <div class="db-loc-main">
+                    <div class="db-loc-ic" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+                    </div>
+                    <div style="min-width:0">
+                        <h2 id="currentLocationName">Location not detected</h2>
+                        <p id="currentLocationDetails">Click "Use My Location" to detect your current location.</p>
+                    </div>
+                </div>
+                <div class="db-loc-actions">
+                    <button id="getLocationBtn" type="button" class="db-btn db-btn-primary">&#128205; Use My Location</button>
+                    <span id="locationStatus" class="db-pill db-pill-idle">Not detected</span>
+                </div>
+                <div id="coordinatesBox" class="db-coords" hidden>
+                    <p class="db-muted">Current GPS coordinates</p>
+                    <p id="coordinatesText">&mdash;</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== Live alerts (from the backend) ===== -->
+        <section class="db-section" id="alerts" aria-labelledby="alertsTitle">
+            <div class="db-section-title">
+                <h2 id="alertsTitle">&#128680; Live Alerts</h2>
+                <div class="db-row">
+                    <span id="alertsMeta" class="db-muted">Connecting&hellip;</span>
+                    <button id="alertsRefresh" type="button" class="db-link">&#8635; Refresh</button>
+                </div>
+            </div>
+            <div id="alertsContainer" class="db-stack" aria-live="polite">
+                <div class="db-skeleton"></div><div class="db-skeleton"></div>
+            </div>
+        </section>
+
+        <!-- ===== Responder desk (responders only) ===== -->
+        <section class="db-section" id="responder" aria-labelledby="respTitle" hidden>
+            <div class="db-section-title">
+                <h2 id="respTitle">&#128735;&#65039; Responder Desk &mdash; Active SOS</h2>
+                <div class="db-row">
+                    <span id="respLive" class="db-pill db-pill-idle">Connecting</span>
+                    <span id="respMeta" class="db-muted"></span>
+                    <button id="respRefresh" type="button" class="db-link">&#8635; Refresh</button>
+                </div>
+            </div>
+            <div id="respList" class="db-stack" aria-live="polite"></div>
+        </section>
+
+        <!-- ===== My recent SOS alerts (logged-in users) ===== -->
+        <section class="db-section" id="my-sos" aria-labelledby="mySosTitle" hidden>
+            <div class="db-section-title">
+                <h2 id="mySosTitle">&#128223; My Recent SOS Alerts</h2>
+                <div class="db-row">
+                    <span id="mySosMeta" class="db-muted"></span>
+                    <button id="mySosRefresh" type="button" class="db-link">&#8635; Refresh</button>
+                </div>
+            </div>
+            <div id="mySosList" class="db-stack" aria-live="polite"></div>
+        </section>
+
+        <!-- ===== AI-assisted SOS prioritization ===== -->
+        <section class="db-section" id="triage" aria-labelledby="triageTitle">
+            <div class="db-card">
+                <div class="db-ai-head">
+                    <div>
+                        <h2 id="triageTitle"><span aria-hidden="true">&#129302;</span> AI-Assisted SOS Prioritization</h2>
+                        <p>Describe an emergency and let Sahayta AI assist responders with triage.</p>
+                    </div>
+                    <span class="db-badge">AI Decision Support</span>
+                </div>
+
+                <label for="dashboardAiDescription" class="db-muted" style="display:block;margin-bottom:6px">What is happening?</label>
+                <textarea id="dashboardAiDescription" class="db-textarea" maxlength="800"
+                    placeholder="Example: Flood water has entered my house. 6 people are trapped and my 70 year old grandmother needs help."></textarea>
+
+                <div class="db-ai-tools">
+                    <div class="db-chips" role="group" aria-label="Fill with an example">
+                        <span class="db-muted">Try an example:</span>
+                        <button type="button" class="db-chip" data-example="flood">&#127754; Flood</button>
+                        <button type="button" class="db-chip" data-example="fire">&#128293; Fire</button>
+                        <button type="button" class="db-chip" data-example="medical">&#127973; Medical</button>
+                        <button type="button" class="db-chip" data-example="accident">&#128679; Accident</button>
+                    </div>
+                    <span class="db-muted" id="dashboardAiCount">0/800</span>
+                </div>
+
+                <div class="db-actions">
+                    <button id="dashboardAiAnalyzeBtn" type="button" class="db-btn db-btn-primary">Analyze Emergency</button>
+                    <button id="dashboardAiClearBtn" type="button" class="db-btn db-btn-soft">Clear</button>
+                </div>
+
+                <div id="dashboardAiStatus" class="db-status info" role="status" hidden></div>
+
+                <div id="dashboardAiResult" class="db-result" hidden>
+                    <div class="db-res"><span class="db-res-label">Category</span><span id="aiCategory" class="db-res-value">&mdash;</span></div>
+                    <div class="db-res"><span class="db-res-label">Severity</span><span id="aiSeverity" class="db-res-value">&mdash;</span></div>
+                    <div class="db-res"><span class="db-res-label">Priority score</span><span id="aiPriority" class="db-res-value">&mdash;</span><div class="db-meter"><span id="aiPriorityBar" style="width:0%"></span></div></div>
+                    <div class="db-res"><span class="db-res-label">People affected</span><span id="aiPeople" class="db-res-value">&mdash;</span></div>
+                    <div class="db-res wide"><span class="db-res-label">Vulnerable people</span><span id="aiVulnerable" class="db-res-text">&mdash;</span></div>
+                    <div class="db-res wide"><span class="db-res-label">Recommended action</span><span id="aiAction" class="db-res-text">&mdash;</span></div>
+                    <div class="db-res wide"><span class="db-res-label">AI reason</span><span id="aiReason" class="db-res-soft">&mdash;</span></div>
+                    <div class="db-res wide" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+                        <span class="db-res-soft" style="flex:1 1 220px">Need help right now? Don&rsquo;t wait for the analysis.</span>
+                        <span style="display:flex;gap:10px;flex-wrap:wrap">
+                            <a class="db-btn db-btn-danger" href="tel:112">&#128222; Call 112</a>
+                            <a class="db-btn db-btn-ghost" id="aiPrefillSos" href="sos_emergency_activation.html">Use this in an SOS</a>
+                        </span>
+                    </div>
+                </div>
+
+                <p class="db-fineprint">AI supports triage only. Emergency reports should be human-verified before response decisions.</p>
+            </div>
+        </section>
+
+        <!-- ===== Live threat assessment ===== -->
+        <section class="db-section" id="threat" aria-labelledby="threatTitle">
+            <div class="db-threat">
+                <div class="db-section-title" style="margin-bottom:0">
+                    <div>
+                        <h2 id="threatTitle">Current Threat Level</h2>
+                        <p id="threatLastUpdated" class="db-muted" style="margin-top:4px">Waiting for live data...</p>
+                    </div>
+                    <span id="threatLive" class="db-pill db-pill-idle">Connecting</span>
+                </div>
+
+                <div class="db-tiles">
+                    <div class="db-tile">
+                        <div><span class="db-tile-label">Weather</span><span id="weatherValue" class="db-tile-value">Loading...</span><span id="weatherDetails" class="db-tile-sub">&mdash;</span></div>
+                        <span id="weatherIcon" class="db-tile-ic" aria-hidden="true">&#127780;&#65039;</span>
+                    </div>
+                    <div class="db-tile">
+                        <div><span class="db-tile-label">Traffic</span><span id="trafficValue" class="db-tile-value">Loading...</span><span id="trafficDetails" class="db-tile-sub">Incident-based estimate</span></div>
+                        <span class="db-tile-ic" aria-hidden="true">&#128663;</span>
+                    </div>
+                    <div class="db-tile">
+                        <div><span class="db-tile-label">Incidents</span><span id="incidentValue" class="db-tile-value">Loading...</span><span id="incidentDetails" class="db-tile-sub">From Sahayta backend</span></div>
+                        <span class="db-tile-ic" aria-hidden="true">&#9888;&#65039;</span>
+                    </div>
+                </div>
+
+                <div class="db-panel">
+                    <h3>Recommended Actions</h3>
+                    <ul id="recommendedActions" class="db-checks"><li>Loading current conditions...</li></ul>
+                </div>
+
+                <div class="db-overall">
+                    <div><span class="db-tile-label">Overall local threat</span><b id="overallThreat">Assessing...</b></div>
+                    <span id="overallThreatBadge" class="db-tag db-tag-idle">&mdash;</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== Safety tips (change with weather + alerts) ===== -->
+        <section class="db-section" id="tips" aria-labelledby="tipsTitle">
+            <div class="db-section-title"><h2 id="tipsTitle">Safety Tips for Today</h2><span id="tipsMeta" class="db-muted">Based on your weather and local alerts</span></div>
+            <div id="tipsList" class="db-grid3"></div>
+        </section>
+
+        <!-- ===== Emergency actions ===== -->
+        <section class="db-section" aria-labelledby="actionsTitle">
+            <div class="db-section-title"><h2 id="actionsTitle">Emergency Actions</h2></div>
+            <div class="db-grid3">
+                <div class="db-act is-sos">
+                    <div class="db-act-ic" style="background:#FED7D7;color:#C53030">
+                        <svg width="30" height="30" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+                    </div>
+                    <h3>SOS Alert</h3>
+                    <p>Send immediate emergency alert to responders and contacts</p>
+                    <a href="sos_emergency_activation.html" class="db-btn db-btn-danger db-btn-block">Activate SOS</a>
+                </div>
+                <div class="db-act">
+                    <div class="db-act-ic" style="background:#BEE3F8;color:#2B6CB0">
+                        <svg width="30" height="30" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
+                    </div>
+                    <h3>Find Resources</h3>
+                    <p>Locate nearby shelters, medical facilities, and emergency services</p>
+                    <a href="resource_directory_locator.html" class="db-btn db-btn-primary db-btn-block">Find Help</a>
+                </div>
+                <div class="db-act">
+                    <div class="db-act-ic" style="background:#FEEBC8;color:#C05621">
+                        <svg width="30" height="30" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                    </div>
+                    <h3>Report Incident</h3>
+                    <p>Share verified information about local conditions and incidents</p>
+                    <a href="communication_verification_centre.html" class="db-btn db-btn-warn db-btn-block">Report Now</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== My Medical ID ===== -->
+        <section class="db-section" id="medical" aria-labelledby="medTitle">
+            <div class="db-card">
+                <div class="db-ai-head">
+                    <div>
+                        <h2 id="medTitle"><span aria-hidden="true">&#129658;</span> My Medical ID</h2>
+                        <p>Saved on your Sahayta account. It is attached to an SOS only when you choose to include it.</p>
+                    </div>
+                    <span class="db-badge" id="medBadge">Private</span>
+                </div>
+
+                <div id="medLoggedOut" class="db-empty">
+                    <div class="db-empty-ic" style="background:#EBF8FF;color:#2B6CB0" aria-hidden="true">&#128274;</div>
+                    <div style="flex:1 1 220px"><b>Log in to save your Medical ID</b><span class="db-muted">Blood group, allergies and medicines can save minutes in an emergency.</span></div>
+                    <a class="db-btn db-btn-primary" id="medLogin" href="auth.html">Log in</a>
+                </div>
+
+                <form id="medForm" class="db-form" novalidate hidden>
+                    <div class="db-field"><label for="medBlood">Blood group</label>
+                        <select id="medBlood" class="db-input">
+                            <option value="">Not set</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                            <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option><option>Unknown</option>
+                        </select></div>
+                    <div class="db-field"><label for="medAllergies">Allergies</label><input id="medAllergies" class="db-input" maxlength="300" placeholder="e.g. Penicillin, peanuts"></div>
+                    <div class="db-field"><label for="medConditions">Medical conditions</label><input id="medConditions" class="db-input" maxlength="300" placeholder="e.g. Asthma, diabetes"></div>
+                    <div class="db-field"><label for="medMedicines">Regular medicines</label><input id="medMedicines" class="db-input" maxlength="300" placeholder="e.g. Inhaler, insulin"></div>
+                    <div class="db-field wide"><label for="medNotes">Notes for responders</label><textarea id="medNotes" class="db-input" rows="2" maxlength="500" placeholder="e.g. Call my brother first. Wears a pacemaker."></textarea></div>
+                    <label class="db-check wide"><input type="checkbox" id="medInclude" checked> Include my Medical ID in my SOS alerts</label>
+                    <div class="db-actions wide">
+                        <button type="submit" id="medSave" class="db-btn db-btn-primary">Save Medical ID</button>
+                        <button type="button" id="medRemove" class="db-btn db-btn-soft">Remove</button>
+                    </div>
+                    <div id="medStatus" class="db-status info wide" role="status" hidden></div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ===== Quick access ===== -->
+        <section class="db-section" aria-labelledby="quickTitle">
+            <div class="db-section-title"><h2 id="quickTitle">Quick Access</h2></div>
+            <div class="db-quick">
+                <a href="resource_directory_locator.html" class="db-q"><div class="db-q-ic" style="background:#BEE3F8">&#127968;</div>Shelters</a>
+                <a href="resource_directory_locator.html" class="db-q"><div class="db-q-ic" style="background:#FED7D7">&#127973;</div>Medical</a>
+                <a href="communication_verification_centre.html" class="db-q"><div class="db-q-ic" style="background:#C6F6D5">&#129309;</div>Volunteers</a>
+                <a href="live_crisis_intelligence_map.html" class="db-q"><div class="db-q-ic" style="background:#E9D8FD">&#128506;&#65039;</div>Crisis Map</a>
+            </div>
+        </section>
+
+        <!-- ===== Emergency helplines ===== -->
+        <section class="db-section" aria-labelledby="helpTitle">
+            <div class="db-section-title"><h2 id="helpTitle">Emergency Helplines</h2><span class="db-muted">Tap to call from your phone</span></div>
+            <div class="db-help">
+                <a class="db-h is-main" href="tel:112"><b>112</b>All emergencies</a>
+                <a class="db-h" href="tel:100"><b>100</b>Police</a>
+                <a class="db-h" href="tel:101"><b>101</b>Fire</a>
+                <a class="db-h" href="tel:102"><b>102</b>Ambulance</a>
+                <a class="db-h" href="tel:1091"><b>1091</b>Women helpline</a>
+                <a class="db-h" href="tel:1098"><b>1098</b>Child helpline</a>
+            </div>
+        </section>
+
+        <!-- ===== Live activity feed ===== -->
+        <section class="db-section" aria-labelledby="feedTitle">
+            <div class="db-section-title">
+                <div>
+                    <h2 id="feedTitle">Live Activity Feed</h2>
+                    <p id="activityFeedStatus" class="db-muted" style="margin-top:4px">Connecting to Sahayta backend...</p>
+                </div>
+                <div class="db-row">
+                    <button id="refreshActivityBtn" type="button" class="db-link">&#8635; Refresh</button>
+                    <span id="activityLive" class="db-pill db-pill-idle">Connecting</span>
+                </div>
+            </div>
+            <div id="activityFeedContainer" class="db-stack" aria-live="polite">
+                <div class="db-skeleton"></div><div class="db-skeleton"></div><div class="db-skeleton"></div>
+            </div>
+            <div style="text-align:center;margin-top:18px">
+                <a href="communication_verification_centre.html" class="db-link" style="font-size:.95rem">View all activity &rarr;</a>
+            </div>
+        </section>
+
+        <!-- ===== Connectivity ===== -->
+        <section class="db-section" aria-label="Connectivity">
+            <div id="offlineStatusCard" class="db-conn">
+                <div id="offlineStatusIcon" class="db-conn-ic" aria-hidden="true">&#127760;</div>
+                <div class="db-conn-body"><b id="offlineStatusTitle">Checking connection...</b><span id="offlineStatusText">Checking Sahayta network status.</span></div>
+                <span id="offlineStatusBadge" class="db-pill db-pill-idle">Checking</span>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer (replaced by the shared Sahayta footer when sahayta-layout.js loads) -->
+    <footer class="bg-white border-t border-surface mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center mb-4">
+                        <svg class="h-8 w-8 text-primary-600" viewBox="0 0 32 32" fill="currentColor">
+                            <path d="M16 2L3 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7L16 2z"/>
+                            <path d="M14 14h4v4h-4z" fill="white"/>
+                            <path d="M12 10h8v2h-8z" fill="white"/>
+                            <path d="M12 20h8v2h-8z" fill="white"/>
+                        </svg>
+                        <div class="ml-3">
+                            <h3 class="text-lg font-bold text-text-primary">Sahayta</h3>
+                            <p class="text-sm text-text-secondary">Crisis Response Platform</p>
+                        </div>
+                    </div>
+                    <p class="text-text-secondary mb-4">Empowering communities through verified crisis intelligence and coordinated emergency response.</p>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold text-text-primary mb-4">Emergency</h4>
+                    <ul class="space-y-2">
+                        <li><a href="sos_emergency_activation.html" class="text-text-secondary hover:text-primary-600">SOS Alert</a></li>
+                        <li><a href="resource_directory_locator.html" class="text-text-secondary hover:text-primary-600">Find Resources</a></li>
+                        <li><a href="live_crisis_intelligence_map.html" class="text-text-secondary hover:text-primary-600">Crisis Map</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold text-text-primary mb-4">Community</h4>
+                    <ul class="space-y-2">
+                        <li><a href="communication_verification_centre.html" class="text-text-secondary hover:text-primary-600">Verification Center</a></li>
+                        <li><a href="emergency_prepared_academy.html" class="text-text-secondary hover:text-primary-600">Preparedness</a></li>
+                        <li><a href="javascript:void(0)" class="text-text-secondary hover:text-primary-600">Volunteer</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-surface pt-8 mt-8">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <p class="text-text-secondary text-sm">&copy; 2025 Sahayta Crisis Response. All Rights Reserved.</p>
+                    <div class="flex space-x-6 mt-4 md:mt-0">
+                        <a href="javascript:void(0)" class="text-text-secondary hover:text-primary-600 text-sm">Privacy Policy</a>
+                        <a href="javascript:void(0)" class="text-text-secondary hover:text-primary-600 text-sm">Terms of Service</a>
+                        <a href="javascript:void(0)" class="text-text-secondary hover:text-primary-600 text-sm">Contact</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+<script>
+(function () {
+    "use strict";
+
+    /* ---------------------------------------------------------------
+       helpers
+    --------------------------------------------------------------- */
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const pill = (el, tone, text, live) => { if (!el) return; el.className = "db-pill db-pill-" + tone + (live ? " db-pill-live" : ""); el.textContent = text; };
+    const tone = (el, t) => { if (el) el.className = "db-stat" + (t ? " tone-" + t : ""); };
+
+    if (typeof window.toggleMobileMenu !== "function") {
+        window.toggleMobileMenu = function () { const m = $("mobile-menu"); if (m) m.classList.toggle("hidden"); };
+    }
+
+    // Where the backend lives: same origin when this page is served by it, otherwise localhost:5000.
+    const BASES = (() => {
+        const list = [];
+        if (window.SAHAYTA_API_BASE) list.push(String(window.SAHAYTA_API_BASE).replace(/\/$/, ""));
+        const local = /^(localhost|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
+        if (/^https?:$/.test(location.protocol)) {
+            if (location.port === "5000" || !local) list.push("");
+            else list.push(location.protocol + "//" + location.hostname + ":5000");
+        }
+        if (location.protocol === "file:" || local) list.push("http://localhost:5000", "http://127.0.0.1:5000");
+        return [...new Set(list)];
+    })();
+
+    // Returns the first HTTP response any address gives (a 404/500 still counts as "reached the server").
+    async function api(path, opts) {
+        opts = opts || {};
+        let lastErr = new Error("offline");
+        for (const base of BASES) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), opts.timeout || 8000);
+            try {
+                const res = await fetch(base + path, Object.assign({}, opts, { signal: ctrl.signal, cache: "no-store" }));
+                clearTimeout(timer);
+                return res;
+            } catch (e) { clearTimeout(timer); lastErr = e; }
+        }
+        throw lastErr;
+    }
+
+    function timeAgo(value) {
+        if (!value) return "Recent";
+        const d = new Date(value); if (Number.isNaN(d.getTime())) return "Recent";
+        const mins = Math.floor(Math.max(0, Date.now() - d.getTime()) / 60000), hrs = Math.floor(mins / 60), days = Math.floor(hrs / 24);
+        if (mins < 1) return "Just now";
+        if (mins < 60) return mins + " min ago";
+        if (hrs < 24) return hrs + " hr ago";
+        if (days < 7) return days + " day" + (days === 1 ? "" : "s") + " ago";
+        return d.toLocaleDateString();
+    }
+    const pretty = (n) => { n = String(n || "").trim(); if (n && (n === n.toUpperCase() || n === n.toLowerCase())) n = n.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()); return n; };
+
+    /* ---------------------------------------------------------------
+       greeting + contacts tile
+    --------------------------------------------------------------- */
+    function renderHello() {
+        const A = window.SahaytaAuth;
+        let u = null; try { u = A && A.isLoggedIn() ? A.getUser() : null; } catch (e) {}
+        const h = new Date().getHours();
+        const hello = h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+        $("dbGreeting").textContent = u ? hello + ", " + pretty(u.name).split(/\s+/)[0] : "Welcome to Sahayta";
+        $("dbSub").textContent = u ? "Here is your live safety overview." : "Your live safety overview. Log in to personalise it.";
+    }
+    function renderContacts() {
+        let n = 0; try { const a = JSON.parse(localStorage.getItem("sahayta_contacts") || "[]"); n = Array.isArray(a) ? a.length : 0; } catch (e) {}
+        $("dbStatContacts").textContent = String(n);
+        $("dbStatContactsSub").textContent = n ? "Ready to alert in an SOS" : "Add people to alert";
+        tone($("dbTileContacts"), n ? "ok" : "warn");
+    }
+    window.addEventListener("sahayta-auth-change", renderHello);
+    window.addEventListener("load", renderHello);
+    window.addEventListener("storage", renderContacts);
+    renderHello(); renderContacts();
+
+    /* ---------------------------------------------------------------
+       ALERTS (one fetch shared by Live Alerts, Activity Feed, Threat level and the tiles)
+    --------------------------------------------------------------- */
+    const CACHE_KEY = "sahayta_activity_cache";
+    const Alerts = (function () {
+        let state = { alerts: [], error: null, fromCache: false, updatedAt: null, loaded: false };
+        const subs = []; let inflight = null;
+        const normalise = (d) => Array.isArray(d) ? d : (d && (d.alerts || d.data || d.results || (d.data && d.data.alerts) || (d.result && d.result.alerts))) || [];
+        const isActive = (a) => !["resolved", "closed", "inactive", "completed", "cancelled"].includes(String(a.status ?? a.state ?? "active").toLowerCase());
+        const stamp = (a) => new Date(a.timestamp || a.createdAt || a.created_at || a.updatedAt || a.time || 0).getTime() || 0;
+        function readCache() { try { const p = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); return Array.isArray(p && p.alerts) ? p.alerts : []; } catch (e) { return []; } }
+        function notify() { subs.forEach((fn) => { try { fn(state); } catch (e) { console.error(e); } }); }
+        async function load() {
+            if (inflight) return inflight;
+            inflight = (async () => {
+                try {
+                    const res = await api("/api/alerts");
+                    if (!res.ok) throw new Error("Alerts API returned HTTP " + res.status);
+                    const list = normalise(await res.json()).filter(isActive).sort((a, b) => stamp(b) - stamp(a));
+                    state = { alerts: list, error: null, fromCache: false, updatedAt: new Date(), loaded: true };
+                    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ alerts: list, savedAt: new Date().toISOString() })); } catch (e) {}
+                } catch (e) {
+                    const cached = readCache();
+                    state = { alerts: cached, error: e, fromCache: cached.length > 0, updatedAt: state.updatedAt, loaded: true };
+                } finally { inflight = null; notify(); }
+            })();
+            return inflight;
+        }
+        return { load, subscribe: (fn) => { subs.push(fn); if (state.loaded) fn(state); }, get: () => state };
+    })();
+
+    const levelOf = (a) => { const v = String(a.priority || a.severity || a.level || "low").toLowerCase(); return /critical|high|urgent/.test(v) ? "high" : /medium|moderate/.test(v) ? "medium" : "low"; };
+    function iconOf(a) {
+        const v = [a.category, a.title, a.message, a.description].join(" ").toLowerCase();
+        if (/flood|water/.test(v)) return "\uD83C\uDF0A";
+        if (/fire|smoke/.test(v)) return "\uD83D\uDD25";
+        if (/earthquake|quake/.test(v)) return "\uD83C\uDF0E";
+        if (/medical|injur|ambulance|health/.test(v)) return "\uD83C\uDFE5";
+        if (/traffic|road|accident|collision|jam/.test(v)) return "\uD83D\uDEA7";
+        if (/weather|rain|storm|wind/.test(v)) return "\uD83C\uDF26\uFE0F";
+        return "\uD83D\uDEA8";
+    }
+    function cardHTML(a) {
+        const level = levelOf(a);
+        const cat = String(a.category || "").trim();
+        const title = a.title || (cat ? cat.charAt(0).toUpperCase() + cat.slice(1) : "") || a.type || "Sahayta Alert";
+        const msg = a.message || a.description || a.details || "Emergency activity reported.";
+        const when = a.timestamp || a.createdAt || a.created_at || a.updatedAt || a.time;
+        const where = a.location || a.place || a.address || "";
+        const who = a.reporterName || a.userName || a.reporter || a.name || "";
+        const verified = a.verified === true || a.isVerified === true || String(a.status || "").toLowerCase() === "verified";
+        return '<article class="db-alert sev-' + level + '"><div class="db-alert-ic" aria-hidden="true">' + iconOf(a) + '</div><div class="db-alert-body">' +
+            '<div class="db-alert-top"><span class="db-alert-title">' + esc(title) + '</span><span class="db-tag db-tag-' + level + '">' + level + '</span>' +
+            (verified ? '<span class="db-tag db-tag-ok">&#10003; Verified</span>' : "") + '</div>' +
+            '<p class="db-alert-msg">' + esc(msg) + '</p>' +
+            '<div class="db-alert-meta"><span>&#128339; ' + esc(timeAgo(when)) + '</span>' + (where ? '<span>&#128205; ' + esc(where) + '</span>' : "") + (who ? '<span>&#128100; ' + esc(who) + '</span>' : "") + '</div></div></article>';
+    }
+    const emptyHTML = () => '<div class="db-empty"><div class="db-empty-ic" aria-hidden="true">&#10003;</div><div><b>No active alerts</b><span class="db-muted">Sahayta is connected and nothing needs attention right now.</span></div></div>';
+    const errorHTML = (msg, id) => '<div class="db-empty is-error"><div class="db-empty-ic" aria-hidden="true">!</div><div style="flex:1"><b>Live data unavailable</b><span class="db-muted">' + esc(msg) + '</span><div style="margin-top:8px"><button type="button" class="db-btn db-btn-ghost" id="' + id + '" style="padding:7px 14px">Try again</button></div></div></div>';
+    const rank = { high: 0, medium: 1, low: 2 };
+
+    Alerts.subscribe(function (s) {
+        const live = !s.error;
+        const offlineMsg = navigator.onLine ? "The Sahayta alerts service could not be reached. Make sure the server is running." : "You are offline and no saved alerts are available.";
+
+        // --- Live Alerts (most urgent first)
+        const top = s.alerts.slice().sort((a, b) => rank[levelOf(a)] - rank[levelOf(b)]).slice(0, 4);
+        const box = $("alertsContainer");
+        if (s.alerts.length) box.innerHTML = top.map(cardHTML).join("");
+        else if (s.error) box.innerHTML = errorHTML(offlineMsg, "alertsRetry");
+        else box.innerHTML = emptyHTML();
+        const retry = $("alertsRetry"); if (retry) retry.addEventListener("click", () => Alerts.load());
+        $("alertsMeta").textContent = s.fromCache ? "Showing saved alerts \u2022 server offline" : live && s.updatedAt ? s.alerts.length + " active \u2022 updated " + s.updatedAt.toLocaleTimeString() : "Offline";
+
+        // --- Activity feed (newest first)
+        const feed = $("activityFeedContainer");
+        if (s.alerts.length) feed.innerHTML = s.alerts.slice(0, 10).map(cardHTML).join("");
+        else if (s.error) feed.innerHTML = errorHTML(offlineMsg, "feedRetry");
+        else feed.innerHTML = emptyHTML();
+        const fr = $("feedRetry"); if (fr) fr.addEventListener("click", () => Alerts.load());
+        $("activityFeedStatus").textContent = live ? "Connected to Sahayta backend \u2022 updated " + (s.updatedAt ? s.updatedAt.toLocaleTimeString() : "") : (s.fromCache ? "Backend unavailable \u2022 showing saved activity" : "Unable to connect to Sahayta backend");
+        pill($("activityLive"), live ? "ok" : "bad", live ? "Live" : "Offline", live);
+
+        // --- stat tile
+        const n = s.alerts.length, hasHigh = s.alerts.some((a) => levelOf(a) === "high");
+        $("dbStatAlerts").textContent = s.error && !s.fromCache ? "\u2014" : String(n);
+        $("dbStatAlertsSub").textContent = s.error ? (s.fromCache ? "Saved copy (server offline)" : "Server not reachable") : n ? (hasHigh ? "Includes high priority" : "Being monitored") : "All clear";
+        tone($("dbTileAlerts"), s.error && !s.fromCache ? "" : hasHigh ? "bad" : n ? "warn" : "ok");
+    });
+    $("alertsRefresh").addEventListener("click", () => { $("alertsMeta").textContent = "Refreshing\u2026"; Alerts.load(); });
+    $("refreshActivityBtn").addEventListener("click", () => Alerts.load());
+    window.addEventListener("online", () => Alerts.load());
+    setInterval(() => { if (!document.hidden) Alerts.load(); }, 20000);
+    Alerts.load();
+
+    /* ---------------------------------------------------------------
+       LOCATION  (GPS -> saved -> New Delhi default)
+    --------------------------------------------------------------- */
+    const KEYS = { lat: "sahayta_latitude", lon: "sahayta_longitude", acc: "sahayta_location_accuracy", name: "sahayta_location_name", addr: "sahayta_location_address", src: "sahayta_location_source" };
+    const DELHI = { lat: 28.6139, lon: 77.2090 };
+    const locBtn = $("getLocationBtn");
+
+    function store(lat, lon, acc, src) {
+        try { localStorage.setItem(KEYS.lat, String(lat)); localStorage.setItem(KEYS.lon, String(lon)); localStorage.setItem(KEYS.acc, String(acc || 0)); localStorage.setItem(KEYS.src, src); localStorage.setItem("sahayta_location_timestamp", new Date().toISOString()); } catch (e) {}
+    }
+    function saved() { const lat = Number(localStorage.getItem(KEYS.lat)), lon = Number(localStorage.getItem(KEYS.lon)); return Number.isFinite(lat) && Number.isFinite(lon) && localStorage.getItem(KEYS.lat) !== null ? { lat, lon, acc: Number(localStorage.getItem(KEYS.acc)) || 0, src: localStorage.getItem(KEYS.src) || "gps" } : null; }
+    function setArea(name, sub, t) { $("dbStatArea").textContent = name; $("dbStatAreaSub").textContent = sub; tone($("dbTileArea"), t); }
+
+    async function placeName(lat, lon) {
+        const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 7000);
+        try {
+            const res = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=en&lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon), { headers: { Accept: "application/json" }, signal: ctrl.signal });
+            if (!res.ok) throw new Error("Reverse geocoding " + res.status);
+            const data = await res.json(), a = data.address || {};
+            const name = a.neighbourhood || a.suburb || a.road || a.village || a.town || a.city || a.county || "Current Location";
+            const parts = [a.house_number, a.road, a.neighbourhood, a.suburb, a.city || a.town || a.village, a.state_district, a.state, a.postcode].filter(Boolean);
+            const addr = [...new Set(parts)].join(", ") || data.display_name || "GPS: " + lat.toFixed(6) + ", " + lon.toFixed(6);
+            localStorage.setItem(KEYS.name, name); localStorage.setItem(KEYS.addr, addr);
+            return { name, addr };
+        } catch (e) {
+            return { name: localStorage.getItem(KEYS.name) || "Current Location", addr: localStorage.getItem(KEYS.addr) || "GPS: " + lat.toFixed(6) + ", " + lon.toFixed(6) };
+        } finally { clearTimeout(timer); }
+    }
+
+    function showCoords(lat, lon, acc) {
+        $("coordinatesBox").hidden = false;
+        $("coordinatesText").textContent = lat.toFixed(6) + ", " + lon.toFixed(6) + (acc ? " \u2022 Accuracy \u00B1" + Math.round(acc) + " m" : "");
+    }
+    async function showGps(lat, lon, acc) {
+        store(lat, lon, acc, "gps"); showCoords(lat, lon, acc);
+        $("currentLocationName").textContent = "Finding your exact area\u2026"; $("currentLocationDetails").textContent = "Converting GPS coordinates into a readable address\u2026";
+        const p = await placeName(lat, lon);
+        $("currentLocationName").textContent = p.name; $("currentLocationDetails").textContent = p.addr;
+        pill($("locationStatus"), "ok", "Location Active", true);
+        setArea(p.name, "GPS active \u2022 \u00B1" + Math.round(acc) + " m", "ok");
+        locBtn.disabled = false; locBtn.textContent = "\uD83D\uDCCD Refresh Location";
+        window.dispatchEvent(new CustomEvent("sahayta:locationUpdated", { detail: { latitude: lat, longitude: lon, accuracy: acc } }));
+    }
+    function useFallback(reason) {
+        const s = saved();
+        locBtn.disabled = false; locBtn.textContent = "\uD83D\uDCCD Try Again";
+        if (s && s.src !== "default") {                       // an earlier GPS fix is better than a guess
+            $("currentLocationName").textContent = localStorage.getItem(KEYS.name) || "Saved Location";
+            $("currentLocationDetails").textContent = reason + " Showing your last known location.";
+            showCoords(s.lat, s.lon, s.acc); pill($("locationStatus"), "warn", "Last known location");
+            setArea(localStorage.getItem(KEYS.name) || "Saved location", "Last known \u2022 GPS unavailable", "warn");
+            window.dispatchEvent(new CustomEvent("sahayta:locationUpdated", { detail: { latitude: s.lat, longitude: s.lon, accuracy: s.acc } }));
+            return;
+        }
+        store(DELHI.lat, DELHI.lon, 0, "default");
+        $("currentLocationName").textContent = "New Delhi";
+        $("currentLocationDetails").textContent = reason + " Using New Delhi as a default location.";
+        showCoords(DELHI.lat, DELHI.lon, 0); pill($("locationStatus"), "warn", "Default location");
+        setArea("New Delhi", "Default \u2022 GPS unavailable", "warn");
+        window.dispatchEvent(new CustomEvent("sahayta:locationUpdated", { detail: { latitude: DELHI.lat, longitude: DELHI.lon, accuracy: 0 } }));
+    }
+    function detect() {
+        if (!navigator.geolocation || !window.isSecureContext) { useFallback(navigator.geolocation ? "GPS only works on https or localhost." : "Your browser does not support GPS."); return; }
+        locBtn.disabled = true; locBtn.textContent = "\uD83D\uDCCD Detecting\u2026";
+        $("currentLocationName").textContent = "Detecting your location\u2026"; $("currentLocationDetails").textContent = "Please allow location access.";
+        pill($("locationStatus"), "warn", "Detecting", true);
+        navigator.geolocation.getCurrentPosition((p) => showGps(p.coords.latitude, p.coords.longitude, p.coords.accuracy), (e) => {
+            console.warn("GPS error:", e);
+            useFallback(e.code === 1 ? "Location permission was denied." : e.code === 3 ? "Location request timed out." : "Your device could not determine your location.");
+            if (e.code === 1) pill($("locationStatus"), "bad", "Permission denied");
+        }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+    }
+    function loadSaved() {
+        const s = saved(); if (!s || s.src === "default") return false;
+        $("currentLocationName").textContent = localStorage.getItem(KEYS.name) || "Saved Location";
+        $("currentLocationDetails").textContent = localStorage.getItem(KEYS.addr) || "Previously detected GPS location";
+        showCoords(s.lat, s.lon, s.acc); pill($("locationStatus"), "ok", "Location Active", true);
+        setArea(localStorage.getItem(KEYS.name) || "Saved location", "GPS active" + (s.acc ? " \u2022 \u00B1" + Math.round(s.acc) + " m" : ""), "ok");
+        window.dispatchEvent(new CustomEvent("sahayta:locationUpdated", { detail: { latitude: s.lat, longitude: s.lon, accuracy: s.acc } }));
+        return true;
+    }
+    locBtn.addEventListener("click", detect);
+    if (!loadSaved()) detect();
+
+    /* ---------------------------------------------------------------
+       THREAT LEVEL  (live weather + backend incidents)
+    --------------------------------------------------------------- */
+    function readLoc() { const s = saved(); return s ? { latitude: s.lat, longitude: s.lon } : null; }
+    let lastWeather = null;
+    async function weather(loc) {
+        lastWeather = null;
+        if (!loc) { $("weatherValue").textContent = "Location Required"; $("weatherDetails").textContent = "Use My Location to enable live weather"; $("weatherIcon").textContent = "\uD83D\uDCCD"; return { severity: 0 }; }
+        try {
+            const res = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + encodeURIComponent(loc.latitude) + "&longitude=" + encodeURIComponent(loc.longitude) + "&current=temperature_2m,weather_code,wind_speed_10m,precipitation&timezone=auto", { cache: "no-store" });
+            if (!res.ok) throw new Error("Weather HTTP " + res.status);
+            const c = (await res.json()).current || {}, code = Number(c.weather_code), temp = Number(c.temperature_2m), wind = Number(c.wind_speed_10m);
+            let name = "Clear", icon = "\u2600\uFE0F";
+            if (code >= 1 && code <= 3) { name = "Cloudy"; icon = "\u26C5"; } else if (code >= 45 && code <= 48) { name = "Fog"; icon = "\uD83C\uDF2B\uFE0F"; }
+            else if (code >= 51 && code <= 67) { name = "Rain"; icon = "\uD83C\uDF27\uFE0F"; } else if (code >= 71 && code <= 77) { name = "Snow"; icon = "\u2744\uFE0F"; }
+            else if (code >= 80 && code <= 82) { name = "Heavy Rain"; icon = "\uD83C\uDF27\uFE0F"; } else if (code >= 95) { name = "Thunderstorm"; icon = "\u26C8\uFE0F"; }
+            $("weatherValue").textContent = name; $("weatherIcon").textContent = icon;
+            $("weatherDetails").textContent = (Number.isFinite(temp) ? Math.round(temp) : "\u2014") + "\u00B0C \u2022 Wind " + (Number.isFinite(wind) ? Math.round(wind) : "\u2014") + " km/h";
+            let severity = 0; if (code >= 51) severity = 1; if (code >= 80) severity = 2; if (code >= 95) severity = 3; if (wind >= 40) severity = Math.max(severity, 2); if (wind >= 60) severity = 3;
+            lastWeather = { code, temp, wind };
+            return { severity };
+        } catch (e) { console.warn("Weather error:", e); $("weatherValue").textContent = "Unavailable"; $("weatherDetails").textContent = "Live weather could not be loaded"; $("weatherIcon").textContent = "\u26A0\uFE0F"; return { severity: 0 }; }
+    }
+    function incidents(s) {
+        if (s.error && !s.fromCache) { $("incidentValue").textContent = "Unavailable"; $("incidentDetails").textContent = "Backend unavailable"; $("trafficValue").textContent = "Unknown"; $("trafficDetails").textContent = "Traffic data unavailable"; return { count: 0, traffic: "Unknown" }; }
+        const traffic = s.alerts.filter((a) => /traffic|road|accident|collision|blocked|jam|congestion/.test([a.category, a.title, a.message, a.description].join(" ").toLowerCase()));
+        const level = traffic.length >= 3 ? "High" : traffic.length >= 1 ? "Moderate" : "Low";
+        $("incidentValue").textContent = s.alerts.length + " Active"; $("incidentDetails").textContent = s.alerts.length ? "Live Sahayta backend" : "No active incidents";
+        $("trafficValue").textContent = level; $("trafficDetails").textContent = traffic.length ? traffic.length + " traffic incident(s)" : "No traffic-related incidents";
+        return { count: s.alerts.length, traffic: level };
+    }
+    function actions(w, i, loc) {
+        const a = [];
+        a.push(w.severity >= 2 ? "Avoid unnecessary travel during severe weather." : w.severity === 1 ? "Monitor changing weather conditions." : "Current weather conditions are relatively stable.");
+        a.push(i.count > 0 ? i.count + " active incident" + (i.count === 1 ? " is" : "s are") + " being monitored." : "No active incidents are currently reported.");
+        a.push(i.traffic === "High" ? "Avoid affected roads and use an alternate route." : i.traffic === "Moderate" ? "Expect possible delays near reported incidents." : "No significant traffic incidents are currently reported.");
+        if (loc) a.push("Your location is available for emergency response.");
+        $("recommendedActions").innerHTML = a.slice(0, 4).map((x) => "<li>" + esc(x) + "</li>").join("");
+    }
+    function threat(w, i) {
+        let score = Math.min(100, w.severity * 25 + Math.min(i.count * 10, 30));
+        if (i.traffic === "Moderate") score += 10; if (i.traffic === "High") score += 20;
+        score = Math.min(100, score);
+        const level = score >= 60 ? "High" : score >= 30 ? "Moderate" : "Low";
+        const k = level === "High" ? "high" : level === "Moderate" ? "medium" : "low";
+        $("overallThreat").textContent = level + " (" + score + "/100)"; $("overallThreat").className = "sev-" + k;
+        $("overallThreatBadge").textContent = level; $("overallThreatBadge").className = "db-tag db-tag-" + k;
+        $("dbStatThreat").textContent = level; $("dbStatThreatSub").textContent = "Score " + score + "/100";
+        tone($("dbTileThreat"), level === "High" ? "bad" : level === "Moderate" ? "warn" : "ok");
+    }
+    async function refreshThreat() {
+        pill($("threatLive"), "warn", "Updating", true);
+        const loc = readLoc();
+        const [w] = await Promise.all([weather(loc), Alerts.load()]);
+        const s = Alerts.get(), i = incidents(s);
+        actions(w, i, loc); threat(w, i);
+        $("threatLastUpdated").textContent = "Last updated: " + new Date().toLocaleTimeString();
+        pill($("threatLive"), "ok", "Live", true);
+        renderTips();
+    }
+    window.addEventListener("sahayta:locationUpdated", refreshThreat);
+    setTimeout(refreshThreat, 400);
+    setInterval(refreshThreat, 120000);
+
+    /* ---------------------------------------------------------------
+       AI-ASSISTED TRIAGE  (backend first, built-in rules as fallback)
+    --------------------------------------------------------------- */
+    const ta = $("dashboardAiDescription"), analyzeBtn = $("dashboardAiAnalyzeBtn"), clearBtn = $("dashboardAiClearBtn");
+    const statusBox = $("dashboardAiStatus"), resultBox = $("dashboardAiResult");
+    const EXAMPLES = {
+        flood: "Flood water has entered my house. 6 people are trapped and my 70 year old grandmother needs help.",
+        fire: "There is a fire on the third floor of our building and smoke is spreading. 4 people including two small children are inside.",
+        medical: "My father is unconscious and has chest pain. He is 65 years old and breathing very slowly. We need an ambulance.",
+        accident: "A bus and a car collided on the highway. 3 people are injured and one is bleeding heavily."
+    };
+    const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
+    const ACTIONS = {
+        "Fire": "Leave the building now, stay low under smoke, do not use lifts, and call 101 / 112.",
+        "Flood": "Move to higher ground, switch off electricity, avoid floodwater, and call 112 for rescue.",
+        "Earthquake": "Drop, cover and hold on; once shaking stops, move to an open area away from damaged buildings.",
+        "Medical Emergency": "Call 102 / 108 now, keep the patient still and warm, and start first aid until help arrives.",
+        "Road Accident": "Move to safety, call 112 / 108, and do not move injured people unless there is danger.",
+        "Personal Safety": "Move to a safe, public place and call 100 (police) or 1091 (women helpline).",
+        "Rescue Needed": "Share your exact location with 112, stay where rescuers can find you, and keep your phone charged.",
+        "General Emergency": "Call 112, share your location, and stay on the line until help arrives."
+    };
+    function triageLocal(text) {
+        const t = text.toLowerCase();
+        let category = "General Emergency";
+        if (/fire|smoke|burn|blaze|explosion|gas leak/.test(t)) category = "Fire";
+        else if (/flood|water (has )?(entered|rising)|waterlog|submerg|drown/.test(t)) category = "Flood";
+        else if (/earthquake|tremor|quake|building collapse|collapsed/.test(t)) category = "Earthquake";
+        else if (/unconscious|bleed|heart|chest pain|breath|stroke|seizure|injur|fracture|faint|poison|overdose|ambulance|medical|pregnan|labou?r/.test(t)) category = "Medical Emergency";
+        else if (/accident|crash|collision|collided|hit by|vehicle/.test(t)) category = "Road Accident";
+        else if (/attack|assault|robber|theft|thief|follow|harass|threat|knife|gun|kidnap|violence|unsafe/.test(t)) category = "Personal Safety";
+        else if (/trapped|stuck|stranded|can.?t (get|come) out/.test(t)) category = "Rescue Needed";
+
+        let severity = "Low";
+        if (/unconscious|not breathing|no pulse|cardiac|heart attack|heavy(ly)? bleed|bleeding heavily|severe bleed|dying|explosion|spreading|trapped|drown|gun|knife|kidnap|chest pain|collapsed/.test(t)) severity = "Critical";
+        else if (/injur|bleed|fracture|smoke|flood|water (has )?entered|fire|attack|assault|stranded|stroke|seizure|poison|collid|crash/.test(t)) severity = "High";
+        else if (/accident|theft|robber|harass|follow|sick|fever|lost|missing|power cut/.test(t)) severity = "Medium";
+
+        let people = 0;
+        const num = t.match(/(\d+)\s*(people|persons?|members|adults|children|kids|individuals|passengers|workers|students)/);
+        const wrd = t.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(people|persons?|members|adults|children|kids|individuals|passengers)/);
+        const fam = t.match(/family of (\d+)/);
+        if (num) people = parseInt(num[1], 10); else if (wrd) people = WORDS[wrd[1]]; else if (fam) people = parseInt(fam[1], 10);
+        else if (/\b(we|us|our)\b/.test(t)) people = 2; else people = 1;
+        people = Math.max(1, Math.min(people, 500));
+
+        const vulnerable = [];
+        if (/(6[5-9]|[7-9]\d)\s*(year|yr)s?[- ]?old|grand(mother|father|ma|pa)|elderly|old (man|woman|person)|senior/.test(t)) vulnerable.push("Elderly");
+        if (/\b(child|children|kid|kids|baby|infant|toddler|small children)\b|\b([0-9]|1[0-7])\s*(year|yr)s?[- ]?old/.test(t)) vulnerable.push("Children");
+        if (/pregnan|expecting|labou?r/.test(t)) vulnerable.push("Pregnant woman");
+        if (/disabled|wheelchair|blind|deaf|bedridden|handicap/.test(t)) vulnerable.push("Person with disability");
+        if (/injur|bleed|unconscious|sick|diabet|asthma|heart|fracture/.test(t)) vulnerable.push("Injured or ill");
+
+        const base = { Critical: 85, High: 65, Medium: 40, Low: 20 }[severity];
+        const score = Math.min(100, base + Math.min(15, people * 2) + vulnerable.length * 4);
+        const action = (severity === "Critical" ? "Call 112 immediately. " : "") + ACTIONS[category];
+        const reason = "Detected " + category.toLowerCase() + " keywords" + (people ? ", about " + people + " " + (people === 1 ? "person" : "people") : "") +
+            (vulnerable.length ? ", and vulnerable people (" + vulnerable.join(", ").toLowerCase() + ")" : "") + ". Estimated by Sahayta\u2019s built-in triage rules.";
+        return { category, severity, priorityScore: score, peopleAffected: people, vulnerablePeople: vulnerable, recommendedAction: action, reason, aiFallback: true };
+    }
+
+    function statusMsg(kind, text) { statusBox.className = "db-status " + kind; statusBox.textContent = text; statusBox.hidden = !text; }
+    function renderResult(d) {
+        $("aiCategory").textContent = d.category || "\u2014";
+        const sev = String(d.severity || "\u2014"); $("aiSeverity").textContent = sev; $("aiSeverity").className = "db-res-value sev-" + (/critical/i.test(sev) ? "critical" : /high/i.test(sev) ? "high" : /medium|moderate/i.test(sev) ? "medium" : "low");
+        const sc = Number(d.priorityScore); const ok = Number.isFinite(sc);
+        $("aiPriority").textContent = ok ? sc + "/100" : "\u2014";
+        const bar = $("aiPriorityBar"); bar.style.width = (ok ? Math.max(0, Math.min(100, sc)) : 0) + "%"; bar.style.background = !ok ? "#CBD5E0" : sc >= 70 ? "#DC2626" : sc >= 40 ? "#D97706" : "#38A169";
+        $("aiPeople").textContent = d.peopleAffected ?? 0;
+        $("aiVulnerable").textContent = Array.isArray(d.vulnerablePeople) && d.vulnerablePeople.length ? d.vulnerablePeople.join(", ") : "None identified";
+        $("aiAction").textContent = d.recommendedAction || "\u2014"; $("aiReason").textContent = d.reason || "\u2014";
+        resultBox.hidden = false;
+    }
+    function busy(on) { analyzeBtn.disabled = on; analyzeBtn.textContent = on ? "Analyzing\u2026" : "Analyze Emergency"; }
+
+    async function analyze() {
+        const text = ta.value.trim();
+        resultBox.hidden = true;
+        if (!text) { statusMsg("bad", "Please describe the emergency first."); ta.focus(); return; }
+        if (text.length < 8) { statusMsg("warn", "Please add a little more detail so the analysis is useful."); ta.focus(); return; }
+        busy(true); statusMsg("info", "Sahayta AI is analyzing the emergency\u2026");
+        let data = null;
+        try {
+            const res = await api("/api/ai/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ description: text }), timeout: 20000 });
+            const j = await res.json().catch(() => null);
+            if (res.ok && j && (j.category || j.severity)) data = j; else console.warn("AI service answered", res.status, j);
+        } catch (e) { console.warn("AI service not reachable:", e); }
+        const local = triageLocal(text);
+        const usedLocal = !data || data.aiFallback === true;
+        const merged = Object.assign({}, local, data ? Object.fromEntries(Object.entries(data).filter(([, v]) => v !== undefined && v !== null && v !== "")) : {});
+        renderResult(merged);
+        if (!data) statusMsg("warn", "The AI service is not reachable right now \u2014 Sahayta\u2019s built-in emergency triage was used instead. Human verification required.");
+        else if (usedLocal) statusMsg("warn", "AI service unavailable \u2014 local emergency triage fallback used. Human verification required.");
+        else statusMsg("ok", "AI analysis completed. Human verification required.");
+        busy(false);
+        resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    function clearAll() { ta.value = ""; updateCount(); resultBox.hidden = true; statusMsg("info", ""); busy(false); ta.focus(); }
+    const updateCount = () => { $("dashboardAiCount").textContent = ta.value.length + "/800"; };
+
+    analyzeBtn.addEventListener("click", analyze);
+    clearBtn.addEventListener("click", clearAll);
+    $("aiPrefillSos").addEventListener("click", () => { try { localStorage.setItem("sahayta_prefill_sos", JSON.stringify({ text: ta.value.trim(), category: $("aiCategory").textContent, ts: Date.now() })); } catch (e) {} });
+    ta.addEventListener("input", updateCount);
+    ta.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); analyze(); } });
+    document.querySelectorAll("[data-example]").forEach((b) => b.addEventListener("click", () => { ta.value = EXAMPLES[b.getAttribute("data-example")] || ""; updateCount(); resultBox.hidden = true; statusMsg("info", ""); ta.focus(); }));
+
+
+    /* ---------------------------------------------------------------
+       small toast
+    --------------------------------------------------------------- */
+    let toastEl = null, toastTimer = null;
+    function toast(msg) {
+        if (!toastEl) { toastEl = document.createElement("div"); toastEl.className = "db-toast"; toastEl.setAttribute("role", "status"); document.body.appendChild(toastEl); }
+        toastEl.textContent = msg; toastEl.classList.add("show");
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("show"), 4200);
+    }
+
+    /* ---------------------------------------------------------------
+       SAFETY TIPS  (from the weather reading + active alerts)
+    --------------------------------------------------------------- */
+    function renderTips() {
+        const t = [], w = lastWeather, list = Alerts.get().alerts || [];
+        const has = (re) => list.some((a) => re.test([a.category, a.title, a.message, a.description].join(" ").toLowerCase()));
+        if (w) {
+            if (w.code >= 95) t.push(["\u26C8\uFE0F", "Thunderstorm", "Stay indoors, unplug sensitive electronics and keep away from open fields and tall trees."]);
+            else if (w.code >= 80) t.push(["\uD83C\uDF27\uFE0F", "Heavy rain", "Avoid low-lying roads and underpasses, keep your phone charged and move valuables to higher shelves."]);
+            else if (w.code >= 51) t.push(["\uD83C\uDF26\uFE0F", "Rain expected", "Drive slowly, carry an umbrella and watch for waterlogged streets."]);
+            if (w.code >= 45 && w.code <= 48) t.push(["\uD83C\uDF2B\uFE0F", "Low visibility", "Use fog lights, slow down and keep extra distance between vehicles."]);
+            if (w.temp >= 40) t.push(["\uD83E\uDD75", "Heat warning", "Drink water regularly, avoid midday sun and check on elderly neighbours."]);
+            if (w.temp <= 5) t.push(["\uD83E\uDD76", "Cold weather", "Dress in layers, keep warm drinks handy and limit time outdoors at night."]);
+            if (w.wind >= 40) t.push(["\uD83D\uDCA8", "Strong winds", "Secure loose objects, stay away from hoardings and avoid travelling on two-wheelers."]);
+        }
+        if (has(/flood|waterlog/)) t.push(["\uD83C\uDF0A", "Flood alert nearby", "Know your higher-ground route, switch off mains power if water enters, and never walk through moving water."]);
+        if (has(/fire|smoke/)) t.push(["\uD83D\uDD25", "Fire alert nearby", "Keep exits clear, avoid lifts in a fire and stay low in smoke. Call 101 or 112."]);
+        if (has(/traffic|road|accident|collision|jam/)) t.push(["\uD83D\uDEA7", "Road incidents", "Plan an alternate route and allow extra time. Do not move an injured person unless there is danger."]);
+        const base = [
+            ["\uD83D\uDC65", "Keep contacts ready", "Add at least two emergency contacts so an SOS reaches someone who can act quickly."],
+            ["\uD83C\uDF92", "Go-bag basics", "Keep water, a torch, a power bank, copies of IDs and essential medicines in one bag."],
+            ["\uD83D\uDCCD", "Share your route", "Tell family where you are going and when you expect to arrive."]
+        ];
+        for (const b of base) { if (t.length >= 6) break; if (t.length < 3 || !t.some((x) => x[1] === b[1])) t.push(b); }
+        $("tipsList").innerHTML = t.slice(0, 6).map((x) => '<div class="db-tip"><div class="db-tip-ic" aria-hidden="true">' + x[0] + "</div><div><b>" + esc(x[1]) + "</b><span>" + esc(x[2]) + "</span></div></div>").join("");
+    }
+    Alerts.subscribe(renderTips);
+    renderTips();
+
+    /* ---------------------------------------------------------------
+       LOGGED-IN FEATURES: SOS history, responder desk, Medical ID
+    --------------------------------------------------------------- */
+    const Auth = () => window.SahaytaAuth || null;
+    function me() { try { const A = Auth(); return A && A.isLoggedIn() ? A.getUser() : null; } catch (e) { return null; } }
+    const isResponder = () => { const u = me(); return !!(u && u.role === "responder"); };
+    async function authApi(path, opts) {
+        opts = Object.assign({}, opts || {});
+        const A = Auth();
+        opts.headers = Object.assign({}, opts.headers || {}, A && A.getToken() ? { Authorization: "Bearer " + A.getToken() } : {});
+        const res = await api(path, opts);
+        if (res.status === 401 && A) { A.verify(); }         // token no longer valid -> the shared header logs out
+        return res;
+    }
+    const EMO = { fire: "\uD83D\uDD25", medical: "\uD83C\uDFE5", accident: "\uD83D\uDEA7", safety: "\uD83D\uDEE1\uFE0F", disaster: "\uD83C\uDF2A\uFE0F", general: "\uD83D\uDEA8" };
+    const LABEL = { fire: "Fire", medical: "Medical", accident: "Accident", safety: "Personal safety", disaster: "Natural disaster", general: "General emergency" };
+    const mapsHref = (r) => r.latitude !== null && r.latitude !== undefined ? "https://maps.google.com/?q=" + r.latitude + "," + r.longitude : "";
+
+    function sosCard(r, responder) {
+        const active = r.status !== "resolved";
+        const title = LABEL[r.emergency] || (r.emergency ? r.emergency.charAt(0).toUpperCase() + r.emergency.slice(1) : "SOS");
+        const maps = mapsHref(r);
+        const where = (r.address && r.address !== "Detected location" ? r.address : "") || (maps ? "GPS location" : "");
+        const m = r.medical;
+        let body = '<article class="db-alert ' + (active ? "sev-high" : "sev-low") + '" data-id="' + esc(r.id) + '"><div class="db-alert-ic" aria-hidden="true">' + (EMO[r.emergency] || EMO.general) + '</div><div class="db-alert-body">' +
+            '<div class="db-alert-top"><span class="db-alert-title">' + esc(title) + (responder && r.userName ? " \u2014 " + esc(r.userName) : "") + '</span>' +
+            '<span class="db-tag ' + (active ? "db-tag-high" : "db-tag-ok") + '">' + (active ? "Active" : "Resolved") + "</span></div>" +
+            '<p class="db-alert-msg">' + esc(r.description || "No description") + "</p>" +
+            '<div class="db-alert-meta"><span>&#128339; ' + esc(timeAgo(r.createdAt)) + "</span>" +
+            (where ? "<span>&#128205; " + (maps ? '<a href="' + maps + '" target="_blank" rel="noopener" style="color:#2B6CB0">' + esc(where) + "</a>" : esc(where)) + "</span>" : "") +
+            (responder && r.phone && r.phone !== "NA" ? '<span>&#128222; <a href="tel:' + esc(r.phone) + '" style="color:#2B6CB0">' + esc(r.phone) + "</a></span>" : "") + "</div>";
+        if (responder && m) {
+            body += '<div class="db-med">' + (m.bloodGroup ? '<b class="blood">' + esc(m.bloodGroup) + "</b>" : "") +
+                [m.allergies && "Allergies: " + esc(m.allergies), m.conditions && "Conditions: " + esc(m.conditions), m.medicines && "Medicines: " + esc(m.medicines), m.notes && "Notes: " + esc(m.notes)].filter(Boolean).join(" &middot; ") + "</div>";
+        }
+        if (responder && r.contacts && r.contacts.length) body += '<div class="db-chips-row">' + r.contacts.map((c) => '<span class="db-mini">&#128101; ' + esc(c.name || "Contact") + " " + esc(c.phone) + "</span>").join("") + "</div>";
+        const chips = [];
+        if (r.hasPhoto) chips.push("\uD83D\uDCF7 Photo"); if (r.hasAudio) chips.push("\uD83C\uDFA4 Voice note");
+        if (!responder) { if (r.contactsNotified) chips.push("\uD83D\uDC65 " + r.contactsNotified + " contact" + (r.contactsNotified === 1 ? "" : "s")); if (r.medicalIncluded) chips.push("\uD83E\uDE7A Medical ID shared"); }
+        if (!responder && chips.length) body += '<div class="db-chips-row">' + chips.map((c) => '<span class="db-mini">' + c + "</span>").join("") + "</div>";
+        const acts = [];
+        if (responder && r.imageFile) acts.push('<button type="button" class="db-btn db-btn-ghost db-btn-sm" data-media="image" data-file="' + esc(r.imageFile) + '">&#128247; View photo</button>');
+        if (responder && r.audioFile) acts.push('<button type="button" class="db-btn db-btn-ghost db-btn-sm" data-media="audio" data-file="' + esc(r.audioFile) + '">&#127908; Play voice note</button>');
+        if (maps) acts.push('<a class="db-btn db-btn-ghost db-btn-sm" href="' + maps + '" target="_blank" rel="noopener">Open map</a>');
+        if (active) acts.push('<button type="button" class="db-btn db-btn-soft db-btn-sm" data-resolve="' + esc(r.id) + '">Mark resolved</button>');
+        if (!responder) acts.push('<button type="button" class="db-btn db-btn-ghost db-btn-sm" data-delete="' + esc(r.id) + '">Delete</button>');
+        if (acts.length) body += '<div class="db-card-actions">' + acts.join("") + '</div><div class="db-media"></div>';
+        return body + "</div></article>";
+    }
+
+    async function resolveAlert(id, btn) {
+        btn.disabled = true; btn.textContent = "Updating\u2026";
+        try {
+            const res = await authApi("/api/sos/" + encodeURIComponent(id) + "/resolve", { method: "PATCH" });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            toast("Marked as resolved"); loadMySos(); if (isResponder()) loadActive();
+        } catch (e) { btn.disabled = false; btn.textContent = "Mark resolved"; toast("Could not update the alert. Try again."); }
+    }
+    async function loadMedia(btn) {
+        const file = btn.getAttribute("data-file"), kind = btn.getAttribute("data-media"), box = btn.closest(".db-alert-body").querySelector(".db-media");
+        btn.disabled = true; btn.textContent = "Loading\u2026";
+        try {
+            const res = await authApi("/api/sos/media/" + encodeURIComponent(file));
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const url = URL.createObjectURL(await res.blob());
+            box.innerHTML = kind === "image" ? '<img alt="Photo sent with the SOS" src="' + url + '">' : '<audio controls src="' + url + '"></audio>';
+            btn.remove();
+        } catch (e) { btn.disabled = false; btn.textContent = kind === "image" ? "View photo" : "Play voice note"; toast("Could not load the file."); }
+    }
+    let showAllSos = false;
+    async function deleteAlert(id, btn) {
+        if (!window.confirm("Delete this alert permanently? This cannot be undone, even if the alert is still active.")) return;
+        btn.disabled = true;
+        try {
+            const res = await authApi("/api/sos/" + encodeURIComponent(id), { method: "DELETE" });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            toast("Alert deleted"); loadMySos();
+        } catch (e) { btn.disabled = false; toast("Could not delete the alert."); }
+    }
+    function wireActions(root) {
+        root.querySelectorAll("[data-delete]").forEach((b) => b.addEventListener("click", () => deleteAlert(b.getAttribute("data-delete"), b)));
+        root.querySelectorAll("[data-resolve]").forEach((b) => b.addEventListener("click", () => resolveAlert(b.getAttribute("data-resolve"), b)));
+        root.querySelectorAll("[data-media]").forEach((b) => b.addEventListener("click", () => loadMedia(b)));
+    }
+
+    /* --- my history --- */
+    async function loadMySos() {
+        if (!me()) return;
+        const box = $("mySosList");
+        try {
+            const res = await authApi("/api/sos/mine");
+            if (!res.ok) throw new Error(res.status === 401 ? "Please log in again." : "The server answered " + res.status + ".");
+            const rows = (await res.json()).sos || [];
+            box.innerHTML = rows.length ? (showAllSos ? rows : rows.slice(0, 3)).map((r) => sosCard(r, false)).join("") :
+                '<div class="db-empty"><div class="db-empty-ic" style="background:#EBF8FF;color:#2B6CB0" aria-hidden="true">&#128223;</div><div><b>No SOS alerts yet</b><span class="db-muted">Alerts you send while logged in are saved here so you can track them.</span></div></div>';
+            wireActions(box);
+            if (rows.length > 3) {
+                const all = document.createElement("button");
+                all.type = "button"; all.className = "db-btn db-btn-ghost db-btn-sm";
+                all.textContent = showAllSos ? "Show latest 3" : "View all (" + rows.length + ")";
+                all.addEventListener("click", () => { showAllSos = !showAllSos; loadMySos(); });
+                box.appendChild(all);
+            }
+            const open = rows.filter((r) => r.status !== "resolved").length;
+            $("mySosMeta").textContent = rows.length + " alert" + (rows.length === 1 ? "" : "s") + (open ? " \u2022 " + open + " active" : "");
+        } catch (e) {
+            box.innerHTML = errorHTML(navigator.onLine ? "Could not load your SOS history. Make sure the server is running." : "You are offline.", "mySosRetry");
+            const r = $("mySosRetry"); if (r) r.addEventListener("click", loadMySos);
+            $("mySosMeta").textContent = "";
+        }
+    }
+    $("mySosRefresh").addEventListener("click", loadMySos);
+
+    /* --- responder desk (live) --- */
+    let seenIds = null, ws = null, wsTimer = null, wsTry = 0, pollTimer = null;
+    async function loadActive() {
+        if (!isResponder()) return;
+        const box = $("respList");
+        try {
+            const res = await authApi("/api/sos/active");
+            if (res.status === 403) { $("responder").hidden = true; return; }
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const rows = (await res.json()).sos || [];
+            const fresh = seenIds ? rows.filter((r) => !seenIds.has(r.id)).map((r) => r.id) : [];
+            seenIds = new Set(rows.map((r) => r.id));
+            box.innerHTML = rows.length ? rows.map((r) => sosCard(r, true)).join("") :
+                '<div class="db-empty"><div class="db-empty-ic" aria-hidden="true">&#10003;</div><div><b>No active SOS alerts</b><span class="db-muted">New alerts appear here the moment they are sent.</span></div></div>';
+            wireActions(box);
+            fresh.forEach((id) => { const el = box.querySelector('[data-id="' + id + '"]'); if (el) el.classList.add("is-new"); });
+            if (fresh.length) { toast("\uD83D\uDEA8 " + fresh.length + " new SOS alert" + (fresh.length === 1 ? "" : "s")); try { if ("Notification" in window && Notification.permission === "granted") new Notification("New SOS alert", { body: fresh.length + " new alert(s) need attention" }); } catch (e) {} }
+            $("respMeta").textContent = rows.length + " active \u2022 updated " + new Date().toLocaleTimeString();
+        } catch (e) {
+            box.innerHTML = errorHTML(navigator.onLine ? "Could not load active alerts. Make sure the server is running." : "You are offline.", "respRetry");
+            const r = $("respRetry"); if (r) r.addEventListener("click", loadActive);
+        }
+    }
+    $("respRefresh").addEventListener("click", loadActive);
+    function wsUrl() { const b = BASES[0] || ""; return b === "" ? (location.protocol === "https:" ? "wss://" : "ws://") + location.host : b.replace(/^http/, "ws"); }
+    function connectWs() {
+        if (ws || !isResponder() || typeof WebSocket === "undefined") return;
+        try { ws = new WebSocket(wsUrl()); } catch (e) { ws = null; return; }
+        ws.onopen = () => { wsTry = 0; pill($("respLive"), "ok", "Live", true); };
+        ws.onmessage = (ev) => { try { const m = JSON.parse(ev.data); if (m && m.type === "NEW_SOS") loadActive(); } catch (e) {} };
+        ws.onerror = () => {};
+        ws.onclose = () => { ws = null; pill($("respLive"), "warn", "Checking every 15 s"); if (isResponder()) { clearTimeout(wsTimer); wsTimer = setTimeout(connectWs, Math.min(30000, 2000 * Math.pow(2, wsTry++))); } };
+    }
+    function closeWs() { clearTimeout(wsTimer); if (ws) { const w = ws; ws = null; w.onclose = null; try { w.close(); } catch (e) {} } }
+    function startPolling() { clearInterval(pollTimer); pollTimer = setInterval(() => { if (!document.hidden) { if (isResponder()) loadActive(); if (me()) loadMySos(); } }, 15000); }
+
+    /* --- Medical ID --- */
+    const MED = "sahayta_medical";
+    const medStatus = (kind, text) => { const el = $("medStatus"); el.className = "db-status wide " + kind; el.textContent = text; el.hidden = !text; };
+    const medCache = () => { try { const c = JSON.parse(localStorage.getItem(MED) || "null"); const u = me(); return c && u && String(c.userId) === String(u.id) ? c : null; } catch (e) { return null; } };
+    function medStore(data, dirty) { const u = me(); if (!u) return; try { localStorage.setItem(MED, JSON.stringify({ userId: u.id, data, dirty: !!dirty })); } catch (e) {} }
+    function fillMed(m) {
+        m = m || {};
+        $("medBlood").value = m.bloodGroup || ""; $("medAllergies").value = m.allergies || ""; $("medConditions").value = m.conditions || "";
+        $("medMedicines").value = m.medicines || ""; $("medNotes").value = m.notes || ""; $("medInclude").checked = m.includeInSos !== false;
+    }
+    const readMed = () => ({ bloodGroup: $("medBlood").value, allergies: $("medAllergies").value.trim(), conditions: $("medConditions").value.trim(), medicines: $("medMedicines").value.trim(), notes: $("medNotes").value.trim(), includeInSos: $("medInclude").checked });
+    async function putMed(data) { const res = await authApi("/api/auth/medical", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) }); const j = await res.json().catch(() => ({})); if (!res.ok) throw new Error(j.message || "HTTP " + res.status); return j.medical; }
+    async function loadMedical() {
+        if (!me()) return;
+        const cached = medCache();
+        try {
+            if (cached && cached.dirty) { try { const saved = await putMed(cached.data); medStore(saved, false); fillMed(saved); $("medBadge").textContent = "Saved \u2713"; medStatus("ok", "Your offline changes were synced to your account."); return; } catch (e) { /* fall through */ } }
+            const res = await authApi("/api/auth/medical");
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const m = (await res.json()).medical;
+            if (m) { fillMed(m); medStore(m, false); $("medBadge").textContent = "Saved \u2713"; }
+            else { fillMed(cached && cached.data); $("medBadge").textContent = "Not saved yet"; }
+            medStatus("info", "");
+        } catch (e) {
+            if (cached) { fillMed(cached.data); medStatus("warn", "Server offline \u2014 showing the copy saved on this device."); } else medStatus("warn", "Could not reach the server to load your Medical ID.");
+        }
+    }
+    $("medForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const data = readMed(), btn = $("medSave");
+        btn.disabled = true; btn.textContent = "Saving\u2026";
+        try { const saved = await putMed(data); medStore(saved, false); $("medBadge").textContent = "Saved \u2713"; medStatus("ok", "Medical ID saved to your account."); toast("Medical ID saved"); }
+        catch (err) {
+            if (!navigator.onLine || /fetch|network|abort|failed|offline/i.test(String(err && err.message))) { medStore(data, true); medStatus("warn", "Server not reachable \u2014 saved on this device and will sync next time you open the dashboard."); }
+            else medStatus("bad", String(err.message || "Could not save your Medical ID."));
+        } finally { btn.disabled = false; btn.textContent = "Save Medical ID"; }
+    });
+    $("medRemove").addEventListener("click", async () => {
+        if (!confirm("Remove your Medical ID from your account and this device?")) return;
+        try { const res = await authApi("/api/auth/medical", { method: "DELETE" }); if (!res.ok) throw new Error("HTTP " + res.status); fillMed({}); try { localStorage.removeItem(MED); } catch (e) {} $("medBadge").textContent = "Not saved yet"; medStatus("ok", "Medical ID removed."); }
+        catch (e) { medStatus("bad", "Could not remove it right now. Try again when the server is reachable."); }
+    });
+
+    /* --- show / hide the private sections whenever the login state changes --- */
+    let lastUser = null;
+    function renderPrivate() {
+        const u = me(), uid = u ? u.id : null;
+        $("my-sos").hidden = !u; $("responder").hidden = !isResponder();
+        $("medLoggedOut").hidden = !!u; $("medForm").hidden = !u;
+        const A = Auth(); if (A) $("medLogin").href = A.loginUrl("crisis_dashboard_homepage.html#medical");
+        if (!u) { closeWs(); seenIds = null; if (lastUser) { try { localStorage.removeItem(MED); } catch (e) {} fillMed({}); } lastUser = null; $("mySosList").innerHTML = ""; $("respList").innerHTML = ""; return; }
+        if (uid !== lastUser) { lastUser = uid; seenIds = null; loadMedical(); }
+        loadMySos();
+        if (isResponder()) { loadActive(); connectWs(); } else closeWs();
+    }
+    window.addEventListener("sahayta-auth-change", renderPrivate);
+    window.addEventListener("load", renderPrivate);
+    startPolling(); renderPrivate();
+
+    /* ---------------------------------------------------------------
+       CONNECTIVITY
+    --------------------------------------------------------------- */
+    function connectivity() {
+        const on = navigator.onLine;
+        $("offlineStatusCard").className = "db-conn " + (on ? "on" : "off");
+        $("offlineStatusIcon").textContent = on ? "\uD83C\uDF10" : "\uD83D\uDCF4";
+        $("offlineStatusTitle").textContent = on ? "Online Mode Active" : "Offline Mode Available";
+        $("offlineStatusText").textContent = on ? "Sahayta can use live weather, alerts and backend services." : "Saved GPS data and previously cached activity remain available. Live services are paused.";
+        pill($("offlineStatusBadge"), on ? "ok" : "warn", on ? "Online" : "Offline");
+    }
+    window.addEventListener("online", connectivity); window.addEventListener("offline", connectivity); connectivity();
+})();
+</script>
+  <script src="sahayta-auth.js"></script>
+  <script src="sahayta-layout.js"></script>
+</body>
+</html>

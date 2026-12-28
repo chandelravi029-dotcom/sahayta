@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Live Crisis Intelligence Map - Sahayta Crisis Response</title>
+
+  <!-- Keep your CSS unchanged -->
+  <link rel="stylesheet" href="./css/main.css" />
+  <link rel="stylesheet" href="./css/tailwind.css" />
+
+  <!-- Leaflet & plugins CSS (versions pinned so a plugin update can never break the map) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder@2.4.0/dist/Control.Geocoder.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+
+  <style>
+    [hidden]{display:none!important}
+    .mp-shell{position:relative;display:flex;height:calc(100vh - 68px);height:calc(100dvh - 68px);min-height:520px;background:#F7FAFC;overflow:hidden}
+    .mp-main{position:relative;flex:1;min-width:0}
+    #crisis-map{position:absolute;inset:0}
+    #map{position:absolute;inset:0;width:100%;height:100%}
+    .mp-nomap{display:flex;align-items:center;justify-content:center;height:100%;padding:24px;text-align:center;color:#4A5568;font-size:1rem;background:#EDF2F7}
+
+    /* ---------- sidebar ---------- */
+    .mp-side{width:360px;flex-shrink:0;background:#fff;border-right:1px solid #E2E8F0;overflow-y:auto;padding:18px 16px 28px;z-index:1300;font-family:inherit;color:#2D3748}
+    .mp-side-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+    .mp-side-head h2{margin:0;font-size:1.3rem;font-weight:800;letter-spacing:-.01em;color:#1A202C;line-height:1.2}
+    .mp-loc{margin:0 0 14px;color:#718096;font-size:.88rem}
+    .mp-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+    .mp-muted{color:#718096;font-size:.82rem;margin:0}
+    .mp-account{font-size:.85rem;color:#4A5568;background:#F7FAFC;border:1px solid #EDF2F7;border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.45}
+    .mp-account a{color:#2B6CB0;font-weight:600}
+    .mp-role{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#FED7D7;color:#9B2C2C;font-size:.7rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+
+    .mp-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border-radius:10px;border:1px solid transparent;font:inherit;font-weight:600;font-size:.9rem;line-height:1.2;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s,transform .1s}
+    .mp-btn:active{transform:translateY(1px)}.mp-btn:disabled{opacity:.6;cursor:not-allowed}
+    .mp-btn:focus-visible,.mp-chip:focus-visible,.mp-tool:focus-visible,.mp-link:focus-visible{outline:3px solid #90CDF4;outline-offset:2px}
+    .mp-btn-primary{background:#2B6CB0;color:#fff}.mp-btn-primary:hover:not(:disabled){background:#2C5282}
+    .mp-btn-danger{background:#DC2626;color:#fff;box-shadow:0 2px 8px rgba(220,38,38,.3)}.mp-btn-danger:hover:not(:disabled){background:#B91C1C}
+    .mp-btn-ghost{background:#fff;color:#2B6CB0;border-color:#BEE3F8}.mp-btn-ghost:hover:not(:disabled){background:#EBF8FF;border-color:#90CDF4}
+    .mp-btn-soft{background:#EDF2F7;color:#2D3748}.mp-btn-soft:hover:not(:disabled){background:#E2E8F0}
+    .mp-btn-sm{padding:6px 11px;font-size:.8rem;border-radius:8px}
+    .mp-btn-block{width:100%}
+    .mp-link{background:none;border:0;padding:3px 6px;font:inherit;font-size:.8rem;font-weight:600;color:#2B6CB0;cursor:pointer;border-radius:6px}.mp-link:hover{background:#EBF8FF}
+
+    .mp-pill{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap}
+    .mp-pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+    .mp-pill-ok{background:#C6F6D5;color:#276749}.mp-pill-warn{background:#FEEBC8;color:#9C4221}.mp-pill-bad{background:#FED7D7;color:#9B2C2C}.mp-pill-idle{background:#EDF2F7;color:#4A5568}
+    .mp-pill-live::before{animation:mpPulse 1.6s infinite}
+    @keyframes mpPulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+    .mp-sec{border-top:1px solid #EDF2F7;padding:4px 0}
+    .mp-sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:12px 2px;font-weight:700;font-size:.98rem;color:#1A202C}
+    .mp-sec>summary::-webkit-details-marker{display:none}
+    .mp-sec>summary::after{content:"\25BE";color:#A0AEC0;transition:transform .15s}
+    .mp-sec[open]>summary::after{transform:rotate(180deg)}
+    .mp-sec-body{padding:0 2px 14px}
+
+    .mp-check{display:flex;align-items:center;gap:10px;padding:7px 2px;cursor:pointer;font-size:.92rem;color:#2D3748}
+    .mp-check input{width:17px;height:17px;accent-color:#2B6CB0;flex-shrink:0}
+    .mp-check em{margin-left:auto;font-style:normal;font-size:.76rem;font-weight:700;color:#718096;background:#EDF2F7;border-radius:999px;padding:1px 9px}
+    .dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;display:inline-block}
+    .d-shelter{background:#059669}.d-medical{background:#DC2626}.d-food{background:#D97706}.d-hazard{background:#C05621}.d-volunteer{background:#2B6CB0}.d-sos{background:#9B2C2C}.d-heat{background:linear-gradient(90deg,#4299E1,#F6E05E,#E53E3E)}
+
+    .mp-field{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #CBD5E0;border-radius:10px;font:inherit;font-size:.92rem;color:#1A202C;background:#fff}
+    .mp-field:focus{outline:none;border-color:#2B6CB0;box-shadow:0 0 0 3px rgba(66,153,225,.3)}
+    textarea.mp-field{resize:vertical;min-height:70px}
+    .mp-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+    .mp-chip{border:1px solid #E2E8F0;background:#F7FAFC;color:#2D3748;padding:6px 12px;border-radius:999px;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
+    .mp-chip:hover,.mp-chip.on{background:#EBF8FF;border-color:#90CDF4;color:#2B6CB0}
+
+    .mp-list{display:grid;gap:8px}
+    .mp-item{display:flex;gap:10px;align-items:flex-start;border:1px solid #EDF2F7;border-radius:10px;padding:10px;background:#fff}
+    .mp-item-ic{width:34px;height:34px;border-radius:10px;background:#EBF8FF;display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0}
+    .mp-item-body{min-width:0;flex:1}
+    .mp-item b{display:block;font-size:.9rem;color:#1A202C;line-height:1.3;word-break:break-word}
+    .mp-item span.sub{display:block;font-size:.78rem;color:#718096;margin-top:2px}
+    .mp-item-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .mp-item.sev-high{border-left:4px solid #DC2626}.mp-item.sev-medium{border-left:4px solid #D97706}.mp-item.sev-low{border-left:4px solid #38A169}
+    .mp-empty{font-size:.85rem;color:#718096;background:#F7FAFC;border:1px dashed #CBD5E0;border-radius:10px;padding:12px}
+    .mp-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px;font-size:.92rem;cursor:pointer}
+    .mp-toggle input{width:18px;height:18px;accent-color:#2B6CB0}
+    .mp-routeinfo{margin:8px 0 0;font-size:.85rem;color:#2C5282;font-weight:600}
+
+    /* chat */
+    .mp-chatbox{height:150px;overflow-y:auto;background:#F7FAFC;border:1px solid #EDF2F7;border-radius:10px;padding:10px;font-size:.85rem;line-height:1.45;margin-bottom:8px}
+    .mp-chatbox div{margin-bottom:5px;word-break:break-word}.mp-chatbox .sys{color:#718096}
+    .mp-chatrow{display:flex;gap:8px}
+
+    /* ---------- over the map ---------- */
+    .mp-tools{position:absolute;right:12px;top:64px;display:flex;flex-direction:column;gap:8px;z-index:1000}
+    .mp-tool{width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid #E2E8F0;background:#fff;color:#2D3748;font-size:1.15rem;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.15)}
+    .mp-tool:hover{background:#EBF8FF;border-color:#90CDF4}.mp-tool.on{background:#2B6CB0;color:#fff;border-color:#2B6CB0}
+    .mp-legend{position:absolute;left:12px;bottom:22px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;z-index:1000;box-shadow:0 2px 10px rgba(15,23,42,.12);font-size:.78rem;color:#4A5568}
+    .mp-legend b{display:block;margin-bottom:6px;color:#1A202C;font-size:.8rem}
+    .mp-legend div{display:flex;align-items:center;gap:8px;margin:3px 0}
+    #sosBtn{position:absolute;right:14px;bottom:104px;z-index:1000;border:0;border-radius:999px;padding:14px 22px;background:#DC2626;color:#fff;font:inherit;font-size:1.05rem;font-weight:800;cursor:pointer;box-shadow:0 8px 22px rgba(220,38,38,.45);transition:transform .15s,background .15s}
+    #sosBtn:hover{background:#B91C1C;transform:translateY(-2px)}
+    .mp-menu-btn{display:none;position:absolute;left:12px;top:12px;z-index:1000;padding:10px 14px;border-radius:12px;border:1px solid #E2E8F0;background:#fff;color:#2D3748;font:inherit;font-weight:700;font-size:.9rem;box-shadow:0 2px 8px rgba(15,23,42,.15);cursor:pointer}
+    .mp-hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:1100;background:#1A202C;color:#fff;padding:10px 16px;border-radius:12px;font-size:.9rem;box-shadow:0 8px 24px rgba(0,0,0,.3);display:flex;gap:12px;align-items:center;max-width:92%}
+    .mp-hint button{background:#fff;color:#1A202C;border:0;border-radius:8px;padding:5px 11px;font:inherit;font-weight:700;font-size:.8rem;cursor:pointer}
+    .mp-picking .leaflet-container,.mp-picking #map{cursor:crosshair!important}
+
+    /* map pins (emoji, no external images) */
+    .mp-pin-wrap{background:none!important;border:0!important}
+    .mp-pin{width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;border:3px solid;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+    .mp-pin span{transform:rotate(45deg);font-size:16px;line-height:1}
+    .t-shelter{border-color:#059669}.t-hospital{border-color:#DC2626}.t-police{border-color:#2B6CB0}.t-ngo{border-color:#805AD5}.t-food{border-color:#D97706}.t-volunteer{border-color:#3182CE}.t-hazard{border-color:#C05621;background:#FFFAF0}
+    .mp-sospin{width:38px;height:38px;border-radius:50%;background:#DC2626;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;border:3px solid #fff;box-shadow:0 0 0 0 rgba(220,38,38,.7);animation:mpSos 1.8s infinite}
+    @keyframes mpSos{0%{box-shadow:0 0 0 0 rgba(220,38,38,.65)}70%{box-shadow:0 0 0 18px rgba(220,38,38,0)}100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}}
+    .mp-me{width:18px;height:18px;border-radius:50%;background:#2B6CB0;border:3px solid #fff;box-shadow:0 0 0 6px rgba(43,108,176,.25)}
+    .leaflet-popup-content{font-family:inherit;font-size:14px;margin:12px 14px}
+    .mp-pop b{display:block;font-size:1rem;color:#1A202C;margin-bottom:3px}
+    .mp-pop-sub{color:#4A5568;font-size:.84rem;margin:2px 0}
+    .mp-pop-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+    .mp-popbtn{display:inline-block;border:1px solid #BEE3F8;background:#EBF8FF;color:#2B6CB0;border-radius:8px;padding:5px 10px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;text-decoration:none}
+    .mp-popbtn:hover{background:#BEE3F8}.mp-popbtn.danger{background:#FFF5F5;border-color:#FED7D7;color:#C53030}
+    .leaflet-routing-container{display:none}
+
+    /* dialogs + toast */
+    .mp-overlay{position:fixed;inset:0;z-index:2100;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+    .mp-dialog{background:#fff;border-radius:16px;width:100%;max-width:30rem;max-height:90vh;overflow:auto;padding:22px 24px;box-shadow:0 24px 60px -12px rgba(15,23,42,.4)}
+    .mp-dialog h3{margin:0 0 4px;font-size:1.2rem;font-weight:800;color:#1A202C}
+    .mp-dialog label.l{display:block;font-size:.8rem;font-weight:700;color:#4A5568;margin:12px 0 5px}
+    .mp-dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+    .mp-status{margin-top:12px;padding:9px 12px;border-radius:10px;font-size:.88rem}
+    .mp-status.bad{background:#FFF5F5;color:#9B2C2C}.mp-status.ok{background:#F0FFF4;color:#276749}.mp-status.info{background:#EBF8FF;color:#2C5282}
+    .mp-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#1A202C;color:#fff;padding:12px 18px;border-radius:12px;font-size:.92rem;box-shadow:0 12px 30px rgba(0,0,0,.3);z-index:2600;transition:opacity .25s,transform .25s;max-width:92vw;display:flex;gap:12px;align-items:center}
+    .mp-toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+    .mp-toast a{color:#90CDF4;font-weight:700;white-space:nowrap}
+
+    /* ---------- phones: the sidebar becomes a slide-in drawer ---------- */
+    @media (max-width:900px){
+      .mp-side{position:absolute;left:0;top:0;bottom:0;width:min(88vw,360px);transform:translateX(-102%);transition:transform .25s ease;box-shadow:8px 0 30px rgba(15,23,42,.25)}
+      .mp-shell.open .mp-side{transform:none}
+      .mp-menu-btn{display:block}
+      .mp-legend{display:none}
+      .mp-tools{top:64px}
+    }
+    @media (prefers-reduced-motion:reduce){.mp-sospin,.mp-pill-live::before{animation:none}.mp-side{transition:none}}
+  </style>
+</head>
+<body class="bg-background min-h-screen">
+
+<!-- HEADER (replaced by the shared Sahayta header when sahayta-layout.js loads) -->
+<header class="bg-white shadow-essential border-b border-surface sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <!-- Logo -->
+            <div class="flex items-center">
+                <svg class="h-8 w-8 text-primary-600" viewBox="0 0 32 32" fill="currentColor">
+                    <path d="M16 2L3 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7L16 2z"/>
+                </svg>
+                <div class="ml-3">
+                    <p class="text-xl font-bold text-text-primary">Sahayta</p>
+                    <p class="text-xs text-text-secondary">Crisis Response</p>
+                </div>
+            </div>
+
+            <!-- DESKTOP NAVIGATION -->
+            <nav class="hidden md:flex space-x-8">
+                <a href="crisis_dashboard_homepage.html" class="text-text-secondary hover:text-primary-600 transition-colors">Dashboard</a>
+                <a href="live_crisis_intelligence_map.html" class="text-primary-600 font-semibold border-b-2 border-primary-600 pb-1">Crisis Map</a>
+                <a href="resource_directory_locator.html" class="text-text-secondary hover:text-primary-600 transition-colors">Resources</a>
+                <a href="communication_verification_centre.html" class="text-text-secondary hover:text-primary-600 transition-colors">Community</a>
+                <a href="emergency_prepared_academy.html" class="text-text-secondary hover:text-primary-600 transition-colors">Preparedness</a>
+                <a href="sos_emergency_activation.html" class="text-text-secondary hover:text-primary-600 transition-colors">SOS</a>
+            </nav>
+
+            <!-- MOBILE MENU BUTTON -->
+            <div class="md:hidden">
+                <button type="button" onclick="toggleMobileMenu()" class="text-text-secondary hover:text-primary-600" aria-label="Open menu">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MOBILE MENU -->
+    <div id="mobile-menu" class="md:hidden hidden bg-white border-t border-surface">
+        <div class="px-2 pt-2 pb-3 space-y-1">
+            <a href="crisis_dashboard_homepage.html" class="block px-3 py-2">Dashboard</a>
+            <a href="live_crisis_intelligence_map.html" class="block px-3 py-2">Crisis Map</a>
+            <a href="resource_directory_locator.html" class="block px-3 py-2">Resources</a>
+            <a href="communication_verification_centre.html" class="block px-3 py-2">Community</a>
+            <a href="sos_emergency_activation.html" class="block px-3 py-2">SOS</a>
+        </div>
+    </div>
+</header>
+
+<script>
+function toggleMobileMenu() {
+    var m = document.getElementById('mobile-menu');
+    if (m) m.classList.toggle('hidden');
+}
+</script>
+
+<!-- Main layout -->
+<div class="mp-shell" id="mpShell">
+
+  <!-- ============ Sidebar ============ -->
+  <aside class="mp-side" id="mpSide" aria-label="Map tools">
+    <div class="mp-side-head">
+      <h2>Crisis Intelligence Map</h2>
+      <span id="mpLive" class="mp-pill mp-pill-idle">Loading</span>
+    </div>
+    <p class="mp-loc"><span aria-hidden="true">&#128205;</span> <span id="sidebar-location">India (pan)</span></p>
+
+    <div class="mp-grid2">
+      <button id="sidebar-sos-quick" type="button" class="mp-btn mp-btn-danger">&#128680; SOS Alert</button>
+      <button id="sidebar-locate" type="button" class="mp-btn mp-btn-primary">&#128205; Locate Me</button>
+    </div>
+    <div id="mpAccount" class="mp-account"></div>
+
+    <details class="mp-sec" open>
+      <summary>Map layers</summary>
+      <div class="mp-sec-body">
+        <label class="mp-check"><input id="chk-shelters" type="checkbox" checked><i class="dot d-shelter"></i><span>Shelters</span><em id="cnt-shelters">0</em></label>
+        <label class="mp-check"><input id="chk-medical" type="checkbox" checked><i class="dot d-medical"></i><span>Medical &amp; Police</span><em id="cnt-medical">0</em></label>
+        <label class="mp-check"><input id="chk-food" type="checkbox" checked><i class="dot d-food"></i><span>Food &amp; NGO support</span><em id="cnt-food">0</em></label>
+        <label class="mp-check"><input id="chk-hazards" type="checkbox" checked><i class="dot d-hazard"></i><span>Hazard zones &amp; reports</span><em id="cnt-hazards">0</em></label>
+        <label class="mp-check"><input id="chk-volunteers" type="checkbox"><i class="dot d-volunteer"></i><span>Volunteer activities</span><em id="cnt-volunteers">0</em></label>
+        <label class="mp-check"><input id="chk-sos" type="checkbox" checked><i class="dot d-sos"></i><span>SOS alerts</span><em id="cnt-sos">0</em></label>
+        <label class="mp-check"><input id="chk-heat" type="checkbox"><i class="dot d-heat"></i><span>Activity heatmap</span><em>&nbsp;</em></label>
+      </div>
+    </details>
+
+    <details class="mp-sec" open>
+      <summary>Find nearest help</summary>
+      <div class="mp-sec-body">
+        <div class="mp-chips" role="group" aria-label="Type of help">
+          <button type="button" class="mp-chip" data-near="Hospital">&#127973; Hospital</button>
+          <button type="button" class="mp-chip" data-near="Police">&#128659; Police</button>
+          <button type="button" class="mp-chip" data-near="Shelter">&#127968; Shelter</button>
+          <button type="button" class="mp-chip" data-near="Food">&#127858; Food</button>
+          <button type="button" class="mp-chip" data-near="NGO">&#129309; NGO</button>
+        </div>
+        <div id="mpNearest" class="mp-list"><p class="mp-empty">Pick a type to see the closest places, with distance and a route.</p></div>
+        <p id="mpRouteInfo" class="mp-routeinfo"></p>
+        <button id="mpClearRoute" type="button" class="mp-btn mp-btn-soft mp-btn-sm" style="margin-top:8px" hidden>Clear route</button>
+      </div>
+    </details>
+
+    <details class="mp-sec">
+      <summary>Search places</summary>
+      <div class="mp-sec-body">
+        <input id="mpSearch" class="mp-field" type="search" placeholder="Name, city or type (e.g. AIIMS, Pune, shelter)" aria-label="Search resources" autocomplete="off">
+        <div id="mpSearchResults" class="mp-list" style="margin-top:10px"></div>
+        <p id="mpDbNote" class="mp-muted" style="margin-top:10px"></p>
+      </div>
+    </details>
+
+    <details class="mp-sec" open>
+      <summary>Community hazard reports</summary>
+      <div class="mp-sec-body">
+        <button id="btnReportHazard" type="button" class="mp-btn mp-btn-ghost mp-btn-block">&#10133; Report a hazard on the map</button>
+        <p class="mp-muted" style="margin:8px 0 10px">Reports stay on the map for 24 hours. Neighbours can confirm them.</p>
+        <div id="mpHazardList" class="mp-list"></div>
+      </div>
+    </details>
+
+    <details class="mp-sec" open>
+      <summary id="mpSosTitle">My SOS alerts</summary>
+      <div class="mp-sec-body">
+        <div id="mpSosList" class="mp-list"><p class="mp-empty">Log in to see your SOS alerts here.</p></div>
+      </div>
+    </details>
+
+    <details class="mp-sec">
+      <summary>Latest alerts</summary>
+      <div class="mp-sec-body">
+        <div id="mpAlerts" class="mp-list"><p class="mp-empty">Loading&hellip;</p></div>
+        <p class="mp-muted" style="margin-top:8px"><a href="crisis_dashboard_homepage.html#alerts" class="mp-link" style="padding:0">Open the dashboard</a> for all alerts.</p>
+      </div>
+    </details>
+
+    <details class="mp-sec">
+      <summary>Tools</summary>
+      <div class="mp-sec-body">
+        <label class="mp-toggle"><span>Follow my location (live)</span><input id="tglWatch" type="checkbox"></label>
+        <label class="mp-toggle"><span>Shake phone to open SOS</span><input id="tglShake" type="checkbox"></label>
+        <div class="mp-grid2" style="margin:8px 0 0">
+          <button id="btnShare" type="button" class="mp-btn mp-btn-ghost mp-btn-sm">Share my location</button>
+          <button id="btnFit" type="button" class="mp-btn mp-btn-ghost mp-btn-sm">Fit everything</button>
+        </div>
+        <p class="mp-muted" style="margin-top:10px">Your position stays in your browser. It is not saved on the server.</p>
+      </div>
+    </details>
+
+    <details class="mp-sec">
+      <summary>Nearby chat</summary>
+      <div class="mp-sec-body">
+        <div id="chatMessages" class="mp-chatbox" aria-live="polite"></div>
+        <div class="mp-chatrow">
+          <input id="chatMessageInput" class="mp-field" placeholder="Message people nearby&hellip;" maxlength="300" aria-label="Chat message">
+          <button id="sendChatBtn" type="button" class="mp-btn mp-btn-primary">Send</button>
+        </div>
+        <p id="chatStatus" class="mp-muted" style="margin-top:8px">Works on the same Wi-Fi / hotspot.</p>
+      </div>
+    </details>
+  </aside>
+
+  <!-- ============ Map ============ -->
+  <main class="mp-main">
+    <div id="crisis-map"><div id="map" role="application" aria-label="Crisis map"></div></div>
+
+    <button id="mpMenuBtn" type="button" class="mp-menu-btn" aria-expanded="false" aria-controls="mpSide">&#9776; Tools</button>
+
+    <div class="mp-tools" role="toolbar" aria-label="Map controls">
+      <button id="btnDark" type="button" class="mp-tool" title="Dark map" aria-label="Toggle dark map">&#127769;</button>
+      <button id="btnLocateTool" type="button" class="mp-tool" title="Zoom to my location" aria-label="Zoom to my location">&#127919;</button>
+      <button id="btnFitTool" type="button" class="mp-tool" title="Fit everything" aria-label="Fit everything">&#128506;&#65039;</button>
+      <button id="btnHazardTool" type="button" class="mp-tool" title="Report a hazard" aria-label="Report a hazard">&#9888;&#65039;</button>
+    </div>
+
+    <div class="mp-legend" aria-label="Map legend">
+      <b>Map legend</b>
+      <div><i class="dot d-shelter"></i> Shelters</div>
+      <div><i class="dot d-medical"></i> Medical &amp; police</div>
+      <div><i class="dot d-food"></i> Food &amp; NGO</div>
+      <div><i class="dot d-hazard"></i> Hazards</div>
+      <div><i class="dot d-volunteer"></i> Volunteers</div>
+      <div><i class="dot d-sos"></i> SOS alerts</div>
+    </div>
+
+    <div id="mpPickHint" class="mp-hint" hidden><span>&#128205; Click the map where the hazard is</span><button id="mpPickCancel" type="button">Cancel</button></div>
+    <button id="sosBtn" type="button" title="Send SOS">&#128680; SOS</button>
+  </main>
+</div>
+
+<!-- SOS dialog -->
+<div id="sosModal" class="mp-overlay" hidden>
+  <div class="mp-dialog" role="dialog" aria-modal="true" aria-labelledby="sosTitle">
+    <h3 id="sosTitle">&#128680; Send an SOS</h3>
+    <p class="mp-muted">Your location is sent to Sahayta responders. Add details if you can.</p>
+    <label class="l" for="sosType">What kind of emergency?</label>
+    <select id="sosType" class="mp-field">
+      <option value="general">General emergency</option><option value="medical">Medical</option><option value="fire">Fire</option>
+      <option value="accident">Accident</option><option value="safety">Personal safety</option><option value="disaster">Natural disaster</option>
+    </select>
+    <label class="l" for="sosDesc">Describe the situation (optional)</label>
+    <textarea id="sosDesc" class="mp-field" maxlength="500" placeholder="e.g. Water is rising, 4 people on the first floor"></textarea>
+    <label class="mp-check" style="margin-top:10px"><input id="sosRoute" type="checkbox" checked><span>Show the route to the nearest hospital</span></label>
+    <p id="sosNote" class="mp-muted" style="margin-top:6px"></p>
+    <div id="sosStatus" class="mp-status info" hidden></div>
+    <div class="row">
+      <button id="sosCancel" type="button" class="mp-btn mp-btn-soft">Cancel</button>
+      <button id="sosSend" type="button" class="mp-btn mp-btn-danger">Send SOS now</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hazard report dialog -->
+<div id="hazModal" class="mp-overlay" hidden>
+  <div class="mp-dialog" role="dialog" aria-modal="true" aria-labelledby="hazTitle">
+    <h3 id="hazTitle">&#9888;&#65039; Report a hazard</h3>
+    <p id="hazLoc" class="mp-muted"></p>
+    <label class="l" for="hazType">Type of hazard</label>
+    <select id="hazType" class="mp-field">
+      <option value="flood">&#127754; Flood / waterlogging</option><option value="fire">&#128293; Fire</option><option value="road">&#128679; Road blocked</option>
+      <option value="accident">&#128165; Accident</option><option value="landslide">&#9968;&#65039; Landslide</option><option value="power">&#9889; Power line down</option><option value="other">&#9888;&#65039; Other hazard</option>
+    </select>
+    <label class="l" for="hazNote">Details (optional)</label>
+    <textarea id="hazNote" class="mp-field" maxlength="200" placeholder="e.g. Knee-deep water on Ring Road, avoid"></textarea>
+    <button id="hazUseMe" type="button" class="mp-btn mp-btn-ghost mp-btn-sm" style="margin-top:10px">Use my current location instead</button>
+    <div id="hazStatus" class="mp-status info" hidden></div>
+    <div class="row">
+      <button id="hazCancel" type="button" class="mp-btn mp-btn-soft">Cancel</button>
+      <button id="hazSubmit" type="button" class="mp-btn mp-btn-primary">Post report</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Map libraries (pinned versions) -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script src="https://unpkg.com/leaflet-control-geocoder@2.4.0/dist/Control.Geocoder.js"></script>
+<script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.min.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  /* =====================================================================
+     helpers
+  ===================================================================== */
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const pill = (el, tone, text, live) => { if (!el) return; el.className = "mp-pill mp-pill-" + tone + (live ? " mp-pill-live" : ""); el.textContent = text; };
+  const DEFAULT_CENTER = [22.5726, 88.3639], DELHI = [28.6139, 77.2090];
+
+  // The map libraries come from a CDN: say so politely instead of crashing when they cannot load.
+  if (typeof L === "undefined") {
+    $("map").innerHTML = '<div class="mp-nomap"><div><b>The map could not load.</b><br>It needs an internet connection the first time you open it. Check your connection and refresh the page.</div></div>';
+    pill($("mpLive"), "bad", "Offline");
+    return;
+  }
+
+  // Where the backend lives: same origin when this page is served by it, otherwise localhost:5000.
+  const BASES = (() => {
+    const list = [];
+    if (window.SAHAYTA_API_BASE) list.push(String(window.SAHAYTA_API_BASE).replace(/\/$/, ""));
+    const local = /^(localhost|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
+    if (/^https?:$/.test(location.protocol)) { if (location.port === "5000" || !local) list.push(""); else list.push(location.protocol + "//" + location.hostname + ":5000"); }
+    if (location.protocol === "file:" || local) list.push("http://localhost:5000", "http://127.0.0.1:5000");
+    return [...new Set(list)];
+  })();
+  async function api(path, opts) {
+    opts = opts || {}; let lastErr = new Error("offline");
+    for (const base of BASES) {
+      const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), opts.timeout || 8000);
+      try { const res = await fetch(base + path, Object.assign({}, opts, { signal: ctrl.signal, cache: "no-store" })); clearTimeout(timer); return res; }
+      catch (e) { clearTimeout(timer); lastErr = e; }
+    }
+    throw lastErr;
+  }
+  const Auth = () => window.SahaytaAuth || null;
+  function me() { try { const A = Auth(); return A && A.isLoggedIn() ? A.getUser() : null; } catch (e) { return null; } }
+  const isResponder = () => { const u = me(); return !!(u && u.role === "responder"); };
+  async function authApi(path, opts) {
+    opts = Object.assign({}, opts || {}); const A = Auth();
+    opts.headers = Object.assign({}, opts.headers || {}, A && A.getToken() ? { Authorization: "Bearer " + A.getToken() } : {});
+    const res = await api(path, opts);
+    if (res.status === 401 && A && A.getToken()) A.verify();
+    return res;
+  }
+  function timeAgo(v) {
+    const d = new Date(v); if (!v || Number.isNaN(d.getTime())) return "recently";
+    const m = Math.floor(Math.max(0, Date.now() - d.getTime()) / 60000), h = Math.floor(m / 60);
+    return m < 1 ? "just now" : m < 60 ? m + " min ago" : h < 24 ? h + " hr ago" : Math.floor(h / 24) + " d ago";
+  }
+  function dist(a, b) { // metres
+    const r = (x) => x * Math.PI / 180, R = 6371e3, dLat = r(b[0] - a[0]), dLng = r(b[1] - a[1]);
+    const q = Math.sin(dLat / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.atan2(Math.sqrt(q), Math.sqrt(1 - q));
+  }
+  const km = (m) => (m / 1000 < 10 ? (m / 1000).toFixed(1) : Math.round(m / 1000)) + " km";
+  const gmaps = (c) => "https://www.google.com/maps/dir/?api=1&destination=" + c[0] + "," + c[1];
+  const first = (n) => String(n || "").trim().split(/\s+/)[0] || "Guest";
+
+  let toastEl = null, toastTimer = null;
+  function toast(msg, link) {
+    if (!toastEl) { toastEl = document.createElement("div"); toastEl.className = "mp-toast"; toastEl.setAttribute("role", "status"); document.body.appendChild(toastEl); }
+    toastEl.innerHTML = "<span>" + esc(msg) + "</span>" + (link ? '<a href="' + esc(link.href) + '">' + esc(link.label) + "</a>" : "");
+    toastEl.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("show"), link ? 9000 : 4500);
+  }
+  function openModal(id) { const m = $(id); m.hidden = false; document.body.style.overflow = "hidden"; const f = m.querySelector("select,textarea,button"); if (f) setTimeout(() => f.focus(), 30); }
+  function closeModal(id) { $(id).hidden = true; document.body.style.overflow = ""; }
+
+  /* =====================================================================
+     map + base layers
+  ===================================================================== */
+  const map = L.map("map", { preferCanvas: true, zoomControl: false }).setView(DEFAULT_CENTER, 5);
+  L.control.zoom({ position: "bottomright" }).addTo(map);
+  const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap", maxZoom: 19 }).addTo(map);
+  const cartoDark = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { attribution: "&copy; CartoDB", maxZoom: 19 });
+  let darkMode = false;
+
+  try {
+    if (L.Control && L.Control.geocoder) {
+      L.Control.geocoder({ defaultMarkGeocode: false, placeholder: "Search a place\u2026" }).on("markgeocode", (e) => {
+        const c = e.geocode.center; map.flyTo(c, 14);
+        const m = L.marker(c).addTo(map).bindPopup(esc(e.geocode.name || "Search result")).openPopup();
+        setTimeout(() => map.removeLayer(m), 90000);
+      }).addTo(map);
+    }
+  } catch (e) { console.warn("Geocoder unavailable", e); }
+
+  const pin = (emoji, cls) => L.divIcon({ className: "mp-pin-wrap", html: '<div class="mp-pin ' + cls + '"><span>' + emoji + "</span></div>", iconSize: [36, 36], iconAnchor: [18, 34], popupAnchor: [0, -30] });
+  const TYPES = {
+    Shelter:   { emoji: "\uD83C\uDFE0", cls: "t-shelter",   group: "shelters",   label: "Shelter" },
+    Hospital:  { emoji: "\uD83C\uDFE5", cls: "t-hospital",  group: "medical",    label: "Hospital" },
+    Police:    { emoji: "\uD83D\uDE93", cls: "t-police",    group: "medical",    label: "Police station" },
+    NGO:       { emoji: "\uD83E\uDD1D", cls: "t-ngo",       group: "food",       label: "NGO / relief" },
+    Food:      { emoji: "\uD83C\uDF72", cls: "t-food",      group: "food",       label: "Food distribution" },
+    Volunteer: { emoji: "\uD83D\uDE4B", cls: "t-volunteer", group: "volunteers", label: "Volunteer centre" },
+    Hazard:    { emoji: "\u26A0\uFE0F", cls: "t-hazard",    group: "hazards",    label: "Hazard zone" }
+  };
+  const HAZ = { flood: ["\uD83C\uDF0A", "Flood / waterlogging"], fire: ["\uD83D\uDD25", "Fire"], road: ["\uD83D\uDEA7", "Road blocked"], accident: ["\uD83D\uDCA5", "Accident"], landslide: ["\u26F0\uFE0F", "Landslide"], power: ["\u26A1", "Power line down"], other: ["\u26A0\uFE0F", "Hazard"] };
+
+  // one group per layer (clustered when the plugin is available); the checkboxes add/remove them
+  const clusterOK = typeof L.markerClusterGroup === "function";
+  const mkGroup = () => clusterOK ? L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 48, disableClusteringAtZoom: 15 }) : L.layerGroup();
+  const groups = { shelters: mkGroup(), medical: mkGroup(), food: mkGroup(), volunteers: mkGroup(), hazards: L.layerGroup(), sos: L.layerGroup() };
+  const heat = typeof L.heatLayer === "function" ? L.heatLayer([], { radius: 28, blur: 22, maxZoom: 12 }) : null;
+  Object.keys(groups).forEach((k) => { if ($("chk-" + k) && $("chk-" + k).checked) groups[k].addTo(map); });   // checkbox state = layer state
+  window.toggleLayer = function (type) { const g = groups[type]; if (!g) return; map.hasLayer(g) ? map.removeLayer(g) : map.addLayer(g); };
+
+  /* =====================================================================
+     resources: built-in sample data + everything stored in MongoDB (/api/resources)
+  ===================================================================== */
+  const SAMPLE = [
+    ["m_s1","Shivaji Park Shelter","Shelter",19.0176,72.8419,"Mumbai"],["m_h1","KEM Hospital","Hospital",19.0527,72.8408,"Mumbai"],["m_p1","Dadar Police Station","Police",19.0182,72.8496,"Mumbai"],["m_ng1","Dadar Helping Hands","NGO",19.0170,72.8440,"Mumbai"],["m_food1","Dadar Food Point","Food",19.0180,72.8445,"Mumbai"],
+    ["d_s1","Geeta Colony Shelter","Shelter",28.6450,77.2623,"Delhi"],["d_h1","AIIMS","Hospital",28.5672,77.2100,"Delhi"],["d_p1","New Delhi Police","Police",28.6129,77.2295,"Delhi"],["d_ng1","Delhi Relief NGO","NGO",28.6500,77.2300,"Delhi"],["d_food1","Jama Masjid Food Point","Food",28.6503,77.2334,"Delhi"],
+    ["k_s1","Ballygunge Shelter","Shelter",22.5289,88.3630,"Kolkata"],["k_h1","S.S.K.M Hospital","Hospital",22.5235,88.3526,"Kolkata"],["k_p1","Kolkata Police","Police",22.5726,88.3639,"Kolkata"],["k_ng1","Kolkata Food Bank","NGO",22.5410,88.3570,"Kolkata"],["k_food1","Howrah Food Point","Food",22.5950,88.3100,"Kolkata"],
+    ["c_s1","Besant Nagar Shelter","Shelter",13.0123,80.2680,"Chennai"],["c_h1","CMC Hospital","Hospital",13.0520,80.2480,"Chennai"],["c_p1","Chennai Police","Police",13.0827,80.2707,"Chennai"],["c_ng1","Chennai Relief","NGO",13.0300,80.2500,"Chennai"],["c_food1","Marina Food Point","Food",13.0488,80.2820,"Chennai"],
+    ["b_s1","Cubbon Park Shelter","Shelter",12.9762,77.5929,"Bengaluru"],["b_h1","Bangalore General Hospital","Hospital",12.9719,77.6412,"Bengaluru"],["b_p1","Bengaluru Police","Police",12.9716,77.5946,"Bengaluru"],["b_ng1","Bengaluru Food NGO","NGO",12.9750,77.6000,"Bengaluru"],["b_food1","Majestic Food Point","Food",12.9764,77.5915,"Bengaluru"],
+    ["h_s1","Tank Bund Shelter","Shelter",17.4014,78.4744,"Hyderabad"],["h_h1","Osmania Hospital","Hospital",17.3753,78.4884,"Hyderabad"],["h_p1","Hyderabad Police","Police",17.3850,78.4867,"Hyderabad"],["h_ng1","Hyderabad Relief NGO","NGO",17.4000,78.4800,"Hyderabad"],["h_food1","Charminar Food Point","Food",17.3616,78.4747,"Hyderabad"],
+    ["p_s1","Shivajinagar Shelter","Shelter",18.5204,73.8567,"Pune"],["p_h1","Pune Hospital","Hospital",18.5167,73.8560,"Pune"],["p_p1","Pune Police","Police",18.5196,73.8553,"Pune"],["p_ng1","Pune Food NGO","NGO",18.5200,73.8580,"Pune"],["p_food1","Pune Food Point","Food",18.5250,73.8550,"Pune"],
+    ["l_s1","Hazratganj Shelter","Shelter",26.8467,80.9462,"Lucknow"],["l_h1","King George Hospital","Hospital",26.8469,80.9495,"Lucknow"],["l_p1","Lucknow Police","Police",26.8467,80.9462,"Lucknow"],["l_ng1","Lucknow Relief","NGO",26.8500,80.9400,"Lucknow"],["l_food1","Local Food Point","Food",26.8470,80.9490,"Lucknow"],
+    ["ld_s1","Ludhiana Community Shelter","Shelter",30.9010,75.8573,"Ludhiana"],["ld_h1","Civil Hospital Ludhiana","Hospital",30.9040,75.8570,"Ludhiana"],["as_s1","Guwahati Relief Shelter","Shelter",26.1445,91.7362,"Guwahati"],["as_h1","Guwahati Hospital","Hospital",26.1440,91.7360,"Guwahati"],["tr_s1","Trivandrum Shelter","Shelter",8.5241,76.9366,"Thiruvananthapuram"],["tr_h1","Trivandrum Hospital","Hospital",8.4890,76.9470,"Thiruvananthapuram"],
+    ["pt_s1","Thapar Area Community Shelter","Shelter",30.3546,76.3636,"Patiala"],["pt_h1","Rajindra Hospital (Near Thapar)","Hospital",30.3395,76.3846,"Patiala"],["pt_p1","Urban Estate Police Station","Police",30.3528,76.3695,"Patiala"],["pt_ng1","TIET Relief & Help Centre","NGO",30.3562,76.3624,"Patiala"],["pt_food1","Langar Hall Near Thapar","Food",30.3551,76.3609,"Patiala"],
+    ["vol1","Community Kitchen A","Volunteer",19.0178,72.8420,"Mumbai"],["vol2","Volunteer Centre B","Volunteer",28.6500,77.2300,"Delhi"],["hz1","Flood-prone Zone (Alert)","Hazard",22.5726,88.3639,"Kolkata"],["hz2","Landslide-prone Zone","Hazard",13.0827,80.2707,"Chennai"],
+    ["m_s2","Bandra Community Shelter","Shelter",19.0544,72.8406,"Mumbai"],["d_s2","Seelampur Shelter","Shelter",28.6550,77.2450,"Delhi"],["k_s2","Salt Lake Shelter","Shelter",22.5720,88.4440,"Kolkata"],["b_s2","Yelahanka Shelter","Shelter",13.0960,77.5946,"Bengaluru"],["h_s2","Secunderabad Shelter","Shelter",17.4399,78.4983,"Hyderabad"],["p_s2","Wakad Shelter","Shelter",18.5970,73.7620,"Pune"],["ld_ng1","Ludhiana Food Bank","NGO",30.9020,75.8590,"Ludhiana"],["ld_food1","Ludhiana Food Point","Food",30.9030,75.8580,"Ludhiana"],["gur_s1","Gurugram Shelter","Shelter",28.4595,77.0266,"Gurugram"],["aj_h1","Ajmer Hospital","Hospital",26.4499,74.6399,"Ajmer"]
+  ].map((r) => ({ id: r[0], name: r[1], type: r[2], coords: [r[3], r[4]], city: r[5], source: "sample" }));
+
+  const resources = new Map();   // id -> { meta, marker }
+  let userLatLng = null;
+
+  function resourcePopup(r) {
+    const t = TYPES[r.type] || TYPES.NGO;
+    const d = userLatLng ? km(dist(userLatLng, r.coords)) + " from you" : "";
+    return '<div class="mp-pop"><b>' + esc(r.name) + '</b><div class="mp-pop-sub">' + t.emoji + " " + esc(t.label) + (r.city ? " \u00B7 " + esc(r.city) : "") + "</div>" +
+      (r.status ? '<div class="mp-pop-sub">Status: ' + esc(r.status) + "</div>" : "") + (d ? '<div class="mp-pop-sub">' + esc(d) + "</div>" : "") +
+      (r.source === "sample" ? '<div class="mp-pop-sub" style="color:#A0AEC0">Sample data</div>' : "") +
+      '<div class="mp-pop-btns"><button type="button" class="mp-popbtn" data-route="' + esc(r.id) + '">Route</button><a class="mp-popbtn" target="_blank" rel="noopener" href="' + esc(gmaps(r.coords)) + '">Directions</a></div></div>';
+  }
+  function addResource(r) {
+    if (resources.has(r.id)) return;
+    const t = TYPES[r.type] || TYPES.NGO;
+    const marker = L.marker(r.coords, { icon: pin(t.emoji, t.cls), title: r.name });
+    marker.bindPopup(() => resourcePopup(r));
+    groups[t.group].addLayer(marker);
+    resources.set(r.id, { meta: r, marker });
+  }
+  SAMPLE.forEach(addResource);
+
+  const CATEGORY = [[/hospital|medical|clinic|health/i, "Hospital"], [/police/i, "Police"], [/shelter|camp|relief camp/i, "Shelter"], [/food|kitchen|langar|meal/i, "Food"], [/volunteer/i, "Volunteer"], [/hazard|danger|flood zone/i, "Hazard"]];
+  const typeOf = (c) => { const hit = CATEGORY.find(([re]) => re.test(String(c || ""))); return hit ? hit[1] : "NGO"; };
+
+  async function loadDbResources() {
+    const note = $("mpDbNote");
+    try {
+      const res = await api("/api/resources"); if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json(); const list = Array.isArray(data) ? data : (data.resources || data.data || []);
+      let n = 0;
+      list.forEach((x) => {
+        const c = x && x.location && x.location.coordinates; if (!c || c.length < 2) return;
+        const lng = Number(c[0]), lat = Number(c[1]); if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+        const before = resources.size;
+        addResource({ id: "db_" + (x._id || x.id || n), name: x.name || "Resource", type: typeOf(x.category), coords: [lat, lng], city: x.locationName || "", status: x.status || "", source: "db" });
+        if (resources.size > before) n++;
+      });
+      note.textContent = n ? n + " resource" + (n === 1 ? "" : "s") + " loaded from the Sahayta database." : "The database has no mapped resources yet \u2014 showing the built-in sample places.";
+      updateCounts(); refreshHeat();
+    } catch (e) { note.textContent = "Showing the built-in sample places (the resources database is not reachable)."; }
+  }
+
+  /* =====================================================================
+     layers: counts, checkboxes, heat map
+  ===================================================================== */
+  function updateCounts() {
+    const c = { shelters: 0, medical: 0, food: 0, volunteers: 0, hazards: hazardMarkers.size, sos: sosMarkers.size };
+    resources.forEach(({ meta }) => { const g = (TYPES[meta.type] || TYPES.NGO).group; c[g] = (c[g] || 0) + 1; });
+    Object.keys(c).forEach((k) => { const el = $("cnt-" + k); if (el) el.textContent = String(c[k]); });
+  }
+  Object.keys(groups).forEach((k) => {
+    const cb = $("chk-" + k); if (!cb) return;
+    cb.addEventListener("change", () => { cb.checked ? map.addLayer(groups[k]) : map.removeLayer(groups[k]); refreshHeat(); });
+  });
+  function refreshHeat() {
+    if (!heat) return;
+    const pts = [];
+    resources.forEach(({ meta }) => { if (map.hasLayer(groups[(TYPES[meta.type] || TYPES.NGO).group])) pts.push([meta.coords[0], meta.coords[1], 0.35]); });
+    hazardMarkers.forEach((m) => { const p = m.getLatLng(); pts.push([p.lat, p.lng, 0.9]); });
+    sosMarkers.forEach((m) => { const p = m.getLatLng(); pts.push([p.lat, p.lng, 1]); });
+    heat.setLatLngs(pts);
+  }
+  $("chk-heat").addEventListener("change", (e) => { if (!heat) return toast("The heat map plugin did not load."); if (e.target.checked) { refreshHeat(); map.addLayer(heat); } else map.removeLayer(heat); });
+
+  /* =====================================================================
+     my location (stays in the browser - never sent anywhere)
+  ===================================================================== */
+  let userMarker = null, accCircle = null, watchId = null;
+  const meIcon = L.divIcon({ className: "mp-pin-wrap", html: '<div class="mp-me"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
+  function setUser(lat, lng, acc, fly) {
+    userLatLng = [lat, lng];
+    if (!userMarker) userMarker = L.marker(userLatLng, { icon: meIcon, zIndexOffset: 900 }).addTo(map).bindPopup("You are here");
+    else userMarker.setLatLng(userLatLng);
+    if (acc && acc < 5000) { if (!accCircle) accCircle = L.circle(userLatLng, { radius: acc, color: "#2B6CB0", weight: 1, fillOpacity: 0.08 }).addTo(map); else { accCircle.setLatLng(userLatLng); accCircle.setRadius(acc); } }
+    $("sidebar-location").textContent = lat.toFixed(5) + ", " + lng.toFixed(5) + (acc ? " (\u00B1" + Math.round(acc) + " m)" : "");
+    if (fly) map.flyTo(userLatLng, Math.max(map.getZoom(), 14));
+  }
+  function geoProblem() { return !navigator.geolocation ? "This browser has no location support." : !window.isSecureContext ? "Location needs https:// or localhost." : ""; }
+  function locateMe(fly) {
+    return new Promise((resolve) => {
+      const bad = geoProblem(); if (bad) { toast(bad); return resolve(null); }
+      navigator.geolocation.getCurrentPosition((p) => { setUser(p.coords.latitude, p.coords.longitude, p.coords.accuracy, fly !== false); resolve(userLatLng); },
+        (e) => { toast(e && e.code === 1 ? "Location permission was denied. Allow it in your browser settings." : "Could not get your location. Try again outdoors."); resolve(null); },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 });
+    });
+  }
+  $("sidebar-locate").addEventListener("click", () => locateMe(true));
+  $("btnLocateTool").addEventListener("click", () => { if (userLatLng) map.flyTo(userLatLng, 15); else locateMe(true); });
+  $("tglWatch").addEventListener("change", (e) => {
+    if (!e.target.checked) { if (watchId !== null) navigator.geolocation.clearWatch(watchId); watchId = null; return; }
+    const bad = geoProblem(); if (bad) { e.target.checked = false; return toast(bad); }
+    watchId = navigator.geolocation.watchPosition((p) => setUser(p.coords.latitude, p.coords.longitude, p.coords.accuracy, false),
+      () => { toast("Lost your location signal."); e.target.checked = false; if (watchId !== null) navigator.geolocation.clearWatch(watchId); watchId = null; }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
+  });
+  $("btnShare").addEventListener("click", async () => {
+    if (!userLatLng) await locateMe(false);
+    if (!userLatLng) return;
+    const url = "https://maps.google.com/?q=" + userLatLng[0] + "," + userLatLng[1];
+    try { if (navigator.share) { await navigator.share({ title: "My location", text: "My location (shared from Sahayta)", url }); return; } } catch (e) { return; }
+    try { await navigator.clipboard.writeText(url); toast("Location link copied"); } catch (e) { toast(url); }
+  });
+
+  /* =====================================================================
+     nearest help + routes
+  ===================================================================== */
+  let routeCtl = null, routeLine = null;
+  function clearRoute() {
+    if (routeCtl) { try { map.removeControl(routeCtl); } catch (e) {} routeCtl = null; }
+    if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+    $("mpRouteInfo").textContent = ""; $("mpClearRoute").hidden = true;
+  }
+  function showRoute(from, to) {
+    clearRoute(); $("mpClearRoute").hidden = false;
+    const info = (t) => { $("mpRouteInfo").textContent = t; };
+    function straight() {
+      if (routeCtl) { try { map.removeControl(routeCtl); } catch (e) {} routeCtl = null; }
+      if (routeLine) map.removeLayer(routeLine);
+      routeLine = L.polyline([from, to], { color: "#2B6CB0", weight: 4, dashArray: "8 8" }).addTo(map);
+      map.fitBounds(L.latLngBounds([from, to]).pad(0.3));
+      info("Straight line, " + km(dist(from, to)) + " (the route service is not reachable)");
+    }
+    if (L.Routing && L.Routing.control) {
+      try {
+        routeCtl = L.Routing.control({ waypoints: [L.latLng(from[0], from[1]), L.latLng(to[0], to[1])], routeWhileDragging: false, addWaypoints: false, show: false, fitSelectedRoutes: true, createMarker: function () { return null; }, lineOptions: { styles: [{ color: "#2B6CB0", weight: 6, opacity: 0.85 }] } }).addTo(map);
+        routeCtl.on("routesfound", (e) => { const s = e.routes && e.routes[0] && e.routes[0].summary; if (s) info(km(s.totalDistance) + " \u00B7 about " + Math.max(1, Math.round(s.totalTime / 60)) + " min"); });
+        routeCtl.on("routingerror", straight);
+      } catch (e) { straight(); }
+    } else straight();
+  }
+  $("mpClearRoute").addEventListener("click", clearRoute);
+  async function routeToResource(id) {
+    const r = resources.get(id); if (!r) return;
+    if (!userLatLng) { toast("Finding your location\u2026"); await locateMe(false); }
+    if (!userLatLng) return toast("Turn on location to get a route.");
+    showRoute(userLatLng, r.meta.coords); map.closePopup();
+  }
+  function renderNearest(type) {
+    const ref = userLatLng || [map.getCenter().lat, map.getCenter().lng];
+    const rows = [...resources.values()].map((x) => x.meta).filter((m) => m.type === type).map((m) => ({ m, d: dist(ref, m.coords) })).sort((a, b) => a.d - b.d).slice(0, 3);
+    const t = TYPES[type];
+    $("mpNearest").innerHTML = rows.length
+      ? (userLatLng ? "" : '<p class="mp-muted">Measured from the middle of the map. Press <b>Locate Me</b> for exact distances.</p>') + rows.map((x) =>
+        '<div class="mp-item"><div class="mp-item-ic" aria-hidden="true">' + t.emoji + '</div><div class="mp-item-body"><b>' + esc(x.m.name) + '</b><span class="sub">' + km(x.d) + (x.m.city ? " \u00B7 " + esc(x.m.city) : "") + '</span>' +
+        '<div class="mp-item-actions"><button type="button" class="mp-btn mp-btn-primary mp-btn-sm" data-route="' + esc(x.m.id) + '">Route</button><button type="button" class="mp-btn mp-btn-ghost mp-btn-sm" data-fly="' + esc(x.m.id) + '">Show</button><a class="mp-btn mp-btn-ghost mp-btn-sm" target="_blank" rel="noopener" href="' + esc(gmaps(x.m.coords)) + '">Google Maps</a></div></div></div>').join("")
+      : '<p class="mp-empty">No ' + esc(t.label.toLowerCase()) + " places are mapped yet.</p>";
+    document.querySelectorAll("[data-near]").forEach((b) => b.classList.toggle("on", b.getAttribute("data-near") === type));
+  }
+  function flyTo(id) { const r = resources.get(id); if (!r) return; map.flyTo(r.meta.coords, 16); setTimeout(() => r.marker.openPopup(), 600); }
+
+  /* search */
+  $("mpSearch").addEventListener("input", (e) => {
+    const q = e.target.value.trim().toLowerCase(), box = $("mpSearchResults");
+    if (q.length < 2) { box.innerHTML = ""; return; }
+    const hits = [...resources.values()].map((x) => x.meta).filter((m) => (m.name + " " + (m.city || "") + " " + m.type + " " + ((TYPES[m.type] || {}).label || "")).toLowerCase().includes(q)).slice(0, 8);
+    box.innerHTML = hits.length ? hits.map((m) => '<div class="mp-item"><div class="mp-item-ic" aria-hidden="true">' + (TYPES[m.type] || TYPES.NGO).emoji + '</div><div class="mp-item-body"><b>' + esc(m.name) + '</b><span class="sub">' + esc((TYPES[m.type] || TYPES.NGO).label) + (m.city ? " \u00B7 " + esc(m.city) : "") + '</span><div class="mp-item-actions"><button type="button" class="mp-btn mp-btn-ghost mp-btn-sm" data-fly="' + esc(m.id) + '">Show on map</button></div></div></div>').join("") : '<p class="mp-empty">No places match \u201C' + esc(e.target.value.trim()) + "\u201D.</p>";
+  });
+
+  /* =====================================================================
+     community hazard reports  (MongoDB via /api/sos/hazards)
+  ===================================================================== */
+  const hazardMarkers = new Map(), hazardData = new Map();
+  function hazardPopup(h) {
+    const [emo, label] = HAZ[h.type] || HAZ.other, u = me();
+    return '<div class="mp-pop"><b>' + emo + " " + esc(label) + "</b>" + (h.note ? '<div class="mp-pop-sub">' + esc(h.note) + "</div>" : "") +
+      '<div class="mp-pop-sub">Reported ' + esc(timeAgo(h.createdAt)) + " \u00B7 " + h.confirmations + " confirmation" + (h.confirmations === 1 ? "" : "s") + "</div>" +
+      '<div class="mp-pop-btns">' + (u && !h.confirmedByMe ? '<button type="button" class="mp-popbtn" data-confirm-haz="' + esc(h.id) + '">I can confirm this</button>' : "") +
+      (h.mine || isResponder() ? '<button type="button" class="mp-popbtn danger" data-resolve-haz="' + esc(h.id) + '">It is cleared</button>' : "") + "</div></div>";
+  }
+  async function loadHazards() {
+    try {
+      const res = await authApi("/api/sos/hazards"); if (!res.ok) throw new Error("HTTP " + res.status);
+      const list = (await res.json()).hazards || [], keep = new Set();
+      list.forEach((h) => {
+        if (!Number.isFinite(h.latitude) || !Number.isFinite(h.longitude)) return;
+        keep.add(h.id); hazardData.set(h.id, h);
+        const old = hazardMarkers.get(h.id);
+        if (old) return;                                   // popups are built each time they open, so nothing else to update
+        const m = L.marker([h.latitude, h.longitude], { icon: pin((HAZ[h.type] || HAZ.other)[0], "t-hazard") });
+        m.bindPopup(() => hazardPopup(hazardData.get(h.id) || h));
+        groups.hazards.addLayer(m); hazardMarkers.set(h.id, m);
+      });
+      [...hazardMarkers.keys()].forEach((id) => { if (!keep.has(id)) { groups.hazards.removeLayer(hazardMarkers.get(id)); hazardMarkers.delete(id); hazardData.delete(id); } });
+      renderHazardList(list); updateCounts(); refreshHeat(); pill($("mpLive"), "ok", "Live", true);
+    } catch (e) { $("mpHazardList").innerHTML = '<p class="mp-empty">Hazard reports are unavailable right now (server not reachable).</p>'; pill($("mpLive"), "warn", "Offline"); }
+  }
+  function renderHazardList(list) {
+    $("mpHazardList").innerHTML = list.length ? list.slice(0, 6).map((h) => { const [emo, label] = HAZ[h.type] || HAZ.other;
+      return '<div class="mp-item"><div class="mp-item-ic" aria-hidden="true">' + emo + '</div><div class="mp-item-body"><b>' + esc(label) + '</b><span class="sub">' + esc(h.note || "No details") + " \u00B7 " + esc(timeAgo(h.createdAt)) + " \u00B7 " + h.confirmations + ' confirmed</span><div class="mp-item-actions"><button type="button" class="mp-btn mp-btn-ghost mp-btn-sm" data-fly-haz="' + esc(h.id) + '">Show</button></div></div></div>'; }).join("")
+      : '<p class="mp-empty">No hazards reported in the last 24 hours.</p>';
+  }
+  let hazTarget = null, picking = false;
+  function startPick() {
+    if (!me()) { const A = Auth(); toast("Log in to report a hazard.", A ? { href: A.loginUrl("live_crisis_intelligence_map.html"), label: "Log in" } : null); return; }
+    picking = true; $("mpPickHint").hidden = false; $("mpShell").classList.add("mp-picking"); $("mpShell").classList.remove("open"); document.body.classList.add("mp-picking");
+  }
+  function stopPick() { picking = false; $("mpPickHint").hidden = true; $("mpShell").classList.remove("mp-picking"); document.body.classList.remove("mp-picking"); }
+  function openHaz(lat, lng) {
+    hazTarget = [lat, lng]; $("hazLoc").textContent = "Location: " + lat.toFixed(5) + ", " + lng.toFixed(5); $("hazStatus").hidden = true; stopPick(); openModal("hazModal");
+  }
+  map.on("click", (e) => { if (picking) openHaz(e.latlng.lat, e.latlng.lng); });
+  $("btnReportHazard").addEventListener("click", startPick); $("btnHazardTool").addEventListener("click", startPick);
+  $("mpPickCancel").addEventListener("click", stopPick);
+  $("hazCancel").addEventListener("click", () => closeModal("hazModal"));
+  $("hazUseMe").addEventListener("click", async () => { if (!userLatLng) await locateMe(false); if (userLatLng) openHaz(userLatLng[0], userLatLng[1]); });
+  $("hazSubmit").addEventListener("click", async () => {
+    const st = $("hazStatus"), btn = $("hazSubmit");
+    if (!hazTarget) { st.className = "mp-status bad"; st.textContent = "Pick a location on the map first."; st.hidden = false; return; }
+    btn.disabled = true; btn.textContent = "Posting\u2026";
+    try {
+      const res = await authApi("/api/sos/hazards", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: $("hazType").value, note: $("hazNote").value, latitude: hazTarget[0], longitude: hazTarget[1] }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || (res.status === 401 ? "Please log in again." : "The server answered " + res.status));
+      closeModal("hazModal"); $("hazNote").value = ""; toast("Hazard reported \u2014 thank you for keeping others safe."); await loadHazards(); map.flyTo(hazTarget, Math.max(map.getZoom(), 15));
+    } catch (e) { st.className = "mp-status bad"; st.textContent = /fetch|network|abort|failed/i.test(String(e.message)) ? "Could not reach the server. Try again in a moment." : e.message; st.hidden = false; }
+    finally { btn.disabled = false; btn.textContent = "Post report"; }
+  });
+  async function hazardAction(id, kind) {
+    try {
+      const res = await authApi("/api/sos/hazards/" + encodeURIComponent(id) + (kind === "confirm" ? "/confirm" : "/resolve"), { method: kind === "confirm" ? "POST" : "PATCH" });
+      const data = await res.json().catch(() => ({})); if (!res.ok) throw new Error(data.message || "HTTP " + res.status);
+      toast(kind === "confirm" ? "Thanks for confirming." : "Marked as cleared."); map.closePopup(); loadHazards();
+    } catch (e) { toast("Could not update: " + e.message); }
+  }
+
+  /* =====================================================================
+     SOS: send, my alerts, responder desk
+  ===================================================================== */
+  const SOS_LABEL = { fire: ["\uD83D\uDD25", "Fire"], medical: ["\uD83C\uDFE5", "Medical"], accident: ["\uD83D\uDEA7", "Accident"], safety: ["\uD83D\uDEE1\uFE0F", "Personal safety"], disaster: ["\uD83C\uDF2A\uFE0F", "Natural disaster"], general: ["\uD83D\uDEA8", "Emergency"] };
+  const sosMarkers = new Map();
+  const sosIcon = L.divIcon({ className: "mp-pin-wrap", html: '<div class="mp-sospin">\uD83D\uDEA8</div>', iconSize: [38, 38], iconAnchor: [19, 19], popupAnchor: [0, -20] });
+  const savedContacts = () => { try { const a = JSON.parse(localStorage.getItem("sahayta_contacts") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  function medicalCached() {
+    try { const u = me(), c = JSON.parse(localStorage.getItem("sahayta_medical") || "null"); return !!(u && c && String(c.userId) === String(u.id) && c.data && c.data.includeInSos !== false && (c.data.bloodGroup || c.data.allergies || c.data.conditions || c.data.medicines)); } catch (e) { return false; }
+  }
+  function getPos() {
+    return new Promise((resolve) => {
+      const fallback = () => userLatLng ? resolve({ lat: userLatLng[0], lng: userLatLng[1], source: "gps" }) : resolve({ lat: DELHI[0], lng: DELHI[1], source: "default" });
+      if (geoProblem()) return fallback();
+      navigator.geolocation.getCurrentPosition((p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude, source: "gps" }), fallback, { enableHighAccuracy: true, timeout: 8000, maximumAge: 10000 });
+    });
+  }
+  function openSos() {
+    $("sosStatus").hidden = true; $("sosSend").disabled = false; $("sosSend").textContent = "Send SOS now";
+    const n = savedContacts().length, med = medicalCached(), u = me();
+    $("sosNote").textContent = (u ? "Sent as " + first(u.name) + ". " : "You are not logged in \u2014 the alert will not be linked to an account. ") + (n ? n + " saved contact" + (n === 1 ? "" : "s") + " will be listed. " : "") + (med ? "Your Medical ID is included." : "");
+    $("mpShell").classList.remove("open"); openModal("sosModal");
+  }
+  const pendingKey = "sahayta_pending_sos";
+  function savePending(fields) { try { localStorage.setItem(pendingKey, JSON.stringify({ fields, ts: Date.now() })); } catch (e) {} }
+  async function submitSos() {
+    const btn = $("sosSend"), st = $("sosStatus"); btn.disabled = true; btn.textContent = "Sending\u2026";
+    const pos = await getPos(), u = me();
+    const fields = { timestamp: new Date().toISOString(), phone: localStorage.getItem("phone") || "NA", emergency: $("sosType").value, description: ($("sosDesc").value.trim() || "Emergency SOS").slice(0, 500),
+      userName: u ? u.name : "", includeMedical: medicalCached(), latitude: pos.lat, longitude: pos.lng, locationSource: pos.source,
+      address: pos.source === "default" ? "New Delhi (default location)" : "Sent from the Crisis Map", contacts: savedContacts() };
+    let ok = false, data = {};
+    try { const res = await authApi("/api/sos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(fields), timeout: 15000 }); data = await res.json().catch(() => ({})); ok = res.ok && data.success !== false; } catch (e) {}
+    if (!ok) savePending(fields);
+    closeModal("sosModal"); $("sosDesc").value = "";
+    const dot = L.marker([pos.lat, pos.lng], { icon: sosIcon }).addTo(map).bindPopup(ok ? "\uD83D\uDEA8 SOS sent" : "\uD83D\uDEA8 SOS saved \u2014 will send when the server is reachable").openPopup();
+    setTimeout(() => map.removeLayer(dot), 120000);
+    map.flyTo([pos.lat, pos.lng], Math.max(map.getZoom(), 14));
+    if ($("sosRoute").checked) { const hosp = [...resources.values()].map((x) => x.meta).filter((m) => m.type === "Hospital").sort((a, b) => dist([pos.lat, pos.lng], a.coords) - dist([pos.lat, pos.lng], b.coords))[0]; if (hosp) { showRoute([pos.lat, pos.lng], hosp.coords); } }
+    toast(ok ? "SOS sent to Sahayta responders." : "No connection \u2014 your SOS is saved and will be sent automatically.", { href: "sos_emergency_activation.html", label: "Add photo / message contacts" });
+    loadSos();
+    btn.disabled = false; btn.textContent = "Send SOS now";
+  }
+  async function retryPending() {
+    let raw; try { raw = localStorage.getItem(pendingKey); } catch (e) { return; } if (!raw) return;
+    try {
+      const p = JSON.parse(raw); if (Date.now() - p.ts > 2 * 3600 * 1000) { localStorage.removeItem(pendingKey); return; }
+      const res = await authApi("/api/sos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p.fields) });
+      if (res.ok) { localStorage.removeItem(pendingKey); toast("Your saved SOS was delivered."); loadSos(); }
+    } catch (e) { /* still offline */ }
+  }
+  $("sosBtn").addEventListener("click", openSos); $("sidebar-sos-quick").addEventListener("click", openSos);
+  $("sosCancel").addEventListener("click", () => closeModal("sosModal")); $("sosSend").addEventListener("click", submitSos);
+
+  function sosPopup(r, responder) {
+    const [emo, label] = SOS_LABEL[r.emergency] || SOS_LABEL.general;
+    return '<div class="mp-pop"><b>' + emo + " " + esc(label) + (responder && r.userName ? " \u2014 " + esc(r.userName) : "") + '</b><div class="mp-pop-sub">' + esc(r.description || "No description") + '</div><div class="mp-pop-sub">' + esc(timeAgo(r.createdAt)) + "</div>" +
+      (responder && r.phone && r.phone !== "NA" ? '<div class="mp-pop-sub">&#128222; <a href="tel:' + esc(r.phone) + '">' + esc(r.phone) + "</a></div>" : "") +
+      (responder && r.medical && r.medical.bloodGroup ? '<div class="mp-pop-sub">Blood group: <b style="display:inline">' + esc(r.medical.bloodGroup) + "</b></div>" : "") +
+      '<div class="mp-pop-btns"><button type="button" class="mp-popbtn" data-resolve-sos="' + esc(r.id) + '">Mark resolved</button></div></div>';
+  }
+  let seenSos = null;
+  async function loadSos() {
+    const u = me(), title = $("mpSosTitle"), list = $("mpSosList");
+    if (!u) { sosMarkers.forEach((m) => groups.sos.removeLayer(m)); sosMarkers.clear(); seenSos = null; title.textContent = "My SOS alerts"; list.innerHTML = '<p class="mp-empty">Log in to see your SOS alerts on the map.</p>'; updateCounts(); return; }
+    const responder = isResponder(); title.textContent = responder ? "Active SOS alerts \u2014 responder desk" : "My SOS alerts";
+    try {
+      const res = await authApi(responder ? "/api/sos/active" : "/api/sos/mine"); if (!res.ok) throw new Error("HTTP " + res.status);
+      const rows = ((await res.json()).sos || []).filter((r) => r.status !== "resolved"), keep = new Set();
+      rows.forEach((r) => {
+        if (!Number.isFinite(r.latitude) || !Number.isFinite(r.longitude)) return;
+        keep.add(r.id);
+        let m = sosMarkers.get(r.id);
+        if (!m) { m = L.marker([r.latitude, r.longitude], { icon: sosIcon, zIndexOffset: 1000 }); groups.sos.addLayer(m); sosMarkers.set(r.id, m); }
+        m.unbindPopup && m.unbindPopup(); m.bindPopup(sosPopup(r, responder));
+      });
+      [...sosMarkers.keys()].forEach((id) => { if (!keep.has(id)) { groups.sos.removeLayer(sosMarkers.get(id)); sosMarkers.delete(id); } });
+      const fresh = seenSos ? rows.filter((r) => !seenSos.has(r.id)) : []; seenSos = new Set(rows.map((r) => r.id));
+      if (responder && fresh.length) toast("\uD83D\uDEA8 " + fresh.length + " new SOS alert" + (fresh.length === 1 ? "" : "s") + " on the map");
+      list.innerHTML = rows.length ? rows.slice(0, 8).map((r) => { const [emo, label] = SOS_LABEL[r.emergency] || SOS_LABEL.general;
+        return '<div class="mp-item sev-high"><div class="mp-item-ic" aria-hidden="true">' + emo + '</div><div class="mp-item-body"><b>' + esc(label) + (responder && r.userName ? " \u2014 " + esc(r.userName) : "") + '</b><span class="sub">' + esc(r.description || "No description") + " \u00B7 " + esc(timeAgo(r.createdAt)) + '</span><div class="mp-item-actions"><button type="button" class="mp-btn mp-btn-ghost mp-btn-sm" data-center-sos="' + esc(r.id) + '">Center</button><button type="button" class="mp-btn mp-btn-soft mp-btn-sm" data-resolve-sos="' + esc(r.id) + '">Resolve</button></div></div></div>'; }).join("")
+        : '<p class="mp-empty">' + (responder ? "No active SOS alerts right now." : "You have no active SOS alerts.") + "</p>";
+      updateCounts(); refreshHeat();
+    } catch (e) { list.innerHTML = '<p class="mp-empty">Could not load SOS alerts (server not reachable).</p>'; }
+  }
+  async function resolveSos(id) {
+    try { const res = await authApi("/api/sos/" + encodeURIComponent(id) + "/resolve", { method: "PATCH" }); if (!res.ok) throw new Error("HTTP " + res.status); toast("SOS marked as resolved."); map.closePopup(); loadSos(); }
+    catch (e) { toast("Could not update the alert. Try again."); }
+  }
+
+  /* =====================================================================
+     latest alerts (from /api/alerts)
+  ===================================================================== */
+  async function loadAlerts() {
+    const box = $("mpAlerts");
+    try {
+      const res = await api("/api/alerts"); if (!res.ok) throw new Error("HTTP " + res.status);
+      const d = await res.json(); const arr = Array.isArray(d) ? d : (d.alerts || d.data || []);
+      const lvl = (a) => { const v = String(a.priority || a.severity || "low").toLowerCase(); return /high|critical/.test(v) ? "high" : /medium|moderate/.test(v) ? "medium" : "low"; };
+      const rows = arr.slice().sort((a, b) => new Date(b.timestamp || b.createdAt || 0) - new Date(a.timestamp || a.createdAt || 0)).slice(0, 4);
+      box.innerHTML = rows.length ? rows.map((a) => '<div class="mp-item sev-' + lvl(a) + '"><div class="mp-item-body"><b>' + esc(a.title || a.category || "Alert") + '</b><span class="sub">' + esc(a.message || a.description || "") + " \u00B7 " + esc(timeAgo(a.timestamp || a.createdAt)) + "</span></div></div>").join("") : '<p class="mp-empty">No active alerts.</p>';
+    } catch (e) { box.innerHTML = '<p class="mp-empty">Alerts are unavailable (server not reachable).</p>'; }
+  }
+
+  /* =====================================================================
+     live updates (WebSocket) + polling fallback
+  ===================================================================== */
+  let ws = null, wsTimer = null, wsTry = 0;
+  function wsUrl() { const b = BASES[0] || ""; return b === "" ? (location.protocol === "https:" ? "wss://" : "ws://") + location.host : b.replace(/^http/, "ws"); }
+  function connectWs() {
+    if (ws || typeof WebSocket === "undefined") return;
+    try { ws = new WebSocket(wsUrl()); } catch (e) { ws = null; return; }
+    ws.onopen = () => { wsTry = 0; };
+    ws.onmessage = (ev) => { try { const m = JSON.parse(ev.data); if (m && m.type === "NEW_HAZARD") loadHazards(); if (m && m.type === "NEW_SOS" && me()) loadSos(); } catch (e) {} };
+    ws.onerror = () => {};
+    ws.onclose = () => { ws = null; clearTimeout(wsTimer); wsTimer = setTimeout(connectWs, Math.min(30000, 2000 * Math.pow(2, wsTry++))); };
+  }
+
+  /* =====================================================================
+     nearby chat (same relay as the SOS page: ws://<host>:3001)
+  ===================================================================== */
+  const chat = { ws: null, retries: 0, timer: null, ch: "BroadcastChannel" in window ? new BroadcastChannel("sahayta-map-chat") : null, cleared: false };
+  function chatAppend(text, sys) {
+    const box = $("chatMessages"); if (!chat.cleared && !sys) { box.innerHTML = ""; chat.cleared = true; }
+    const d = document.createElement("div"); d.textContent = text; if (sys) d.className = "sys"; box.appendChild(d); box.scrollTop = box.scrollHeight;
+  }
+  function chatConnect() {
+    clearTimeout(chat.timer);
+    const host = location.protocol === "file:" || !location.hostname ? "localhost" : location.hostname, url = window.SAHAYTA_CHAT_URL || "ws://" + host + ":3001";
+    try { chat.ws = new WebSocket(url); } catch (e) { return chatRetry(); }
+    chat.ws.onopen = () => { chat.retries = 0; $("chatStatus").textContent = "Connected \u2014 everyone on this Wi-Fi / hotspot sees your messages."; };
+    chat.ws.onmessage = (e) => chatAppend(e.data);
+    chat.ws.onerror = () => {};
+    chat.ws.onclose = () => { $("chatStatus").textContent = "Chat server not reachable \u2014 messages stay in this browser until it is."; chatRetry(); };
+  }
+  function chatRetry() { clearTimeout(chat.timer); chat.timer = setTimeout(chatConnect, Math.min(30000, 2000 * Math.pow(2, chat.retries++))); }
+  if (chat.ch) chat.ch.onmessage = (e) => chatAppend(e.data);
+  function chatSend() {
+    const input = $("chatMessageInput"), msg = input.value.trim(); if (!msg) return;
+    const u = me(), text = (u ? first(u.name) : "Guest") + ": " + msg;
+    if (chat.ws && chat.ws.readyState === 1) chat.ws.send(text); else { chatAppend(text); if (chat.ch) chat.ch.postMessage(text); }
+    input.value = "";
+  }
+  $("sendChatBtn").addEventListener("click", chatSend);
+  $("chatMessageInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); chatSend(); } });
+
+  /* =====================================================================
+     small controls: dark map, fit all, shake to SOS, drawer, account line
+  ===================================================================== */
+  $("btnDark").addEventListener("click", () => {
+    darkMode = !darkMode; $("btnDark").classList.toggle("on", darkMode);
+    if (darkMode) { map.addLayer(cartoDark); map.removeLayer(osm); } else { map.addLayer(osm); map.removeLayer(cartoDark); }
+  });
+  function fitAll() {
+    const pts = [];
+    resources.forEach(({ meta }) => pts.push(meta.coords)); hazardMarkers.forEach((m) => { const p = m.getLatLng(); pts.push([p.lat, p.lng]); }); sosMarkers.forEach((m) => { const p = m.getLatLng(); pts.push([p.lat, p.lng]); }); if (userLatLng) pts.push(userLatLng);
+    if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.15));
+  }
+  $("btnFit").addEventListener("click", fitAll); $("btnFitTool").addEventListener("click", fitAll);
+
+  let shakeOn = false, lastShake = 0;
+  window.addEventListener("devicemotion", (e) => {
+    if (!shakeOn) return; const a = e.accelerationIncludingGravity; if (!a) return;
+    const mag = Math.sqrt((a.x || 0) ** 2 + (a.y || 0) ** 2 + (a.z || 0) ** 2);
+    if (mag > 25 && Date.now() - lastShake > 8000) { lastShake = Date.now(); toast("Shake detected \u2014 confirm to send an SOS."); openSos(); }
+  });
+  $("tglShake").addEventListener("change", async (e) => {
+    if (e.target.checked && typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+      try { if ((await DeviceMotionEvent.requestPermission()) !== "granted") { e.target.checked = false; return toast("Motion permission was denied."); } } catch (err) { e.target.checked = false; return; }
+    }
+    shakeOn = e.target.checked; try { localStorage.setItem("sahayta_shake", shakeOn ? "1" : "0"); } catch (err) {}
+    if (shakeOn && typeof DeviceMotionEvent === "undefined") toast("This device has no motion sensor.");
+  });
+  try { if (localStorage.getItem("sahayta_shake") === "1" && typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission !== "function") { shakeOn = true; $("tglShake").checked = true; } } catch (e) {}
+
+  $("mpMenuBtn").addEventListener("click", () => { const open = $("mpShell").classList.toggle("open"); $("mpMenuBtn").setAttribute("aria-expanded", String(open)); setTimeout(() => map.invalidateSize(), 300); });
+  window.addEventListener("resize", () => map.invalidateSize());
+
+  function renderAccount() {
+    const u = me(), A = Auth(), box = $("mpAccount");
+    box.innerHTML = u ? "Signed in as <b>" + esc(first(u.name)) + "</b>" + (u.role === "responder" ? '<span class="mp-role">Responder</span>' : "") + "<br>Your SOS alerts and hazard reports are linked to your account."
+      : '<a href="' + esc(A ? A.loginUrl("live_crisis_intelligence_map.html") : "auth.html") + '">Log in</a> to report hazards, save your SOS history and use your Medical ID.';
+  }
+  window.addEventListener("sahayta-auth-change", () => { renderAccount(); loadSos(); loadHazards(); });
+
+  /* =====================================================================
+     one click handler for every button created inside popups and lists
+  ===================================================================== */
+  function handleActionClick(e) {
+    if (e.__mpDone) return;
+    const t = e.target.closest ? e.target.closest("[data-route],[data-near],[data-fly],[data-fly-haz],[data-confirm-haz],[data-resolve-haz],[data-center-sos],[data-resolve-sos]") : null; if (!t) return;
+    e.__mpDone = true;
+    if (t.hasAttribute("data-route")) routeToResource(t.getAttribute("data-route"));
+    else if (t.hasAttribute("data-near")) renderNearest(t.getAttribute("data-near"));
+    else if (t.hasAttribute("data-fly")) flyTo(t.getAttribute("data-fly"));
+    else if (t.hasAttribute("data-fly-haz")) { const m = hazardMarkers.get(t.getAttribute("data-fly-haz")); if (m) { map.flyTo(m.getLatLng(), 16); setTimeout(() => m.openPopup(), 600); } }
+    else if (t.hasAttribute("data-confirm-haz")) hazardAction(t.getAttribute("data-confirm-haz"), "confirm");
+    else if (t.hasAttribute("data-resolve-haz")) hazardAction(t.getAttribute("data-resolve-haz"), "resolve");
+    else if (t.hasAttribute("data-center-sos")) { const m = sosMarkers.get(t.getAttribute("data-center-sos")); if (m) { map.flyTo(m.getLatLng(), 16); setTimeout(() => m.openPopup(), 600); } $("mpShell").classList.remove("open"); }
+    else if (t.hasAttribute("data-resolve-sos")) resolveSos(t.getAttribute("data-resolve-sos"));
+  }
+  document.addEventListener("click", handleActionClick);
+  map.on("popupopen", (ev) => { const el = ev.popup && ev.popup.getElement && ev.popup.getElement(); if (el && !el.__mpBound) { el.__mpBound = true; el.addEventListener("click", handleActionClick); } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeModal("sosModal"); closeModal("hazModal"); stopPick(); } });
+  [["sosModal"], ["hazModal"]].forEach(([id]) => $(id).addEventListener("click", (e) => { if (e.target === $(id)) closeModal(id); }));
+
+  /* =====================================================================
+     offline map tiles (optional service worker file: sw-sahayta.js)
+  ===================================================================== */
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    navigator.serviceWorker.register("sw-sahayta.js").catch(() => { /* file not added yet - the map still works online */ });
+  }
+
+  /* =====================================================================
+     start
+  ===================================================================== */
+  renderAccount(); updateCounts(); refreshHeat();
+  loadDbResources(); loadHazards(); loadAlerts(); loadSos(); connectWs(); chatConnect();
+  setTimeout(() => { if (!userLatLng) fitAll(); }, 600);
+  try { if (navigator.permissions && navigator.permissions.query && !geoProblem()) navigator.permissions.query({ name: "geolocation" }).then((p) => { if (p.state === "granted") locateMe(false); }).catch(() => {}); } catch (e) {}   // only auto-locate when you already allowed it
+  setInterval(() => { if (!document.hidden) { loadHazards(); loadAlerts(); } }, 30000);
+  setInterval(() => { if (!document.hidden && me()) loadSos(); }, 15000);
+  setInterval(retryPending, 20000); setTimeout(retryPending, 3000);
+  window.addEventListener("online", () => { loadHazards(); loadSos(); retryPending(); });
+  window.addEventListener("load", () => map.invalidateSize());
+  setTimeout(() => map.invalidateSize(), 300);
+})();
+</script>
+
+<script src="sahayta-auth.js"></script>
+<script src="sahayta-layout.js"></script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sahayta - Login / Signup</title>
+
+  <style>
+    :root {
+      --primary: #4e6af5;
+      --light-bg: #f8fafc;
+      --text-dark: #1e293b;
+      --text-light: #64748b;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --error: #dc2626;
+      --error-bg: #fef2f2;
+      --ok: #059669;
+      --ok-bg: #ecfdf5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background: var(--light-bg);
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 380px;
+      max-width: 100%;
+      background: var(--card-bg);
+      padding: 32px;
+      border-radius: 20px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06);
+      text-align: center;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .title { font-size: 24px; font-weight: 700; color: var(--text-dark); margin: 0 0 5px; }
+    .subtitle { font-size: 14px; color: var(--text-light); margin: 0 0 25px; }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      margin: 10px 0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+    input:focus { border-color: var(--primary); }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 15px;
+      transition: 0.2s;
+    }
+    button:hover { opacity: 0.9; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.secondary { background: #fff; color: var(--text-dark); border: 1px solid var(--border); }
+
+    .toggle { margin-top: 18px; font-size: 14px; color: var(--primary); cursor: pointer; font-weight: 500; }
+    .toggle:hover { text-decoration: underline; }
+
+    .link-small { display: block; margin-top: 12px; font-size: 13px; color: var(--text-light); text-decoration: none; }
+    .link-small:hover { color: var(--primary); text-decoration: underline; }
+
+    /* inline message instead of pop-up alerts */
+    .msg { display: none; margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 14px; text-align: left; line-height: 1.4; }
+    .msg.show { display: block; }
+    .msg.error { background: var(--error-bg); color: var(--error); }
+    .msg.ok { background: var(--ok-bg); color: var(--ok); }
+
+    #signup, #signedIn { display: none; }
+  </style>
+</head>
+
+<body>
+
+  <div class="auth-card">
+
+    <!-- =========================
+         ALREADY SIGNED IN
+    ========================== -->
+    <div id="signedIn">
+      <p class="title">You're signed in ✅</p>
+      <p class="subtitle" id="signedInAs"></p>
+      <button type="button" id="continueButton">Continue</button>
+      <button type="button" id="logoutButton" class="secondary">Log out / use another account</button>
+    </div>
+
+    <!-- =========================
+         LOGIN
+    ========================== -->
+    <form id="login" novalidate>
+      <p class="title">Welcome Back 👋</p>
+      <p class="subtitle">Login to continue using Sahayta</p>
+
+      <input type="email" id="loginEmail" placeholder="Email Address" autocomplete="email" required>
+      <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password" required>
+
+      <button id="loginButton" type="submit">Login</button>
+      <div class="msg" id="loginMsg" role="alert"></div>
+
+      <a class="link-small" href="forgot_password.html">Forgot your password?</a>
+      <p class="toggle" id="toSignup">Don't have an account? Sign up</p>
+    </form>
+
+    <!-- =========================
+         SIGNUP
+    ========================== -->
+    <form id="signup" novalidate>
+      <p class="title">Create Account ✨</p>
+      <p class="subtitle">Join Sahayta — Stay Safe, Stay Updated</p>
+
+      <input type="text" id="name" placeholder="Full Name" autocomplete="name" required>
+      <input type="email" id="signupEmail" placeholder="Email Address" autocomplete="email" required>
+      <input type="password" id="signupPassword" placeholder="Create Password (min 6 characters)" autocomplete="new-password" required>
+
+      <button id="signupButton" type="submit">Sign Up</button>
+      <div class="msg" id="signupMsg" role="alert"></div>
+
+      <p class="toggle" id="toLogin">Already have an account? Login</p>
+    </form>
+
+  </div>
+
+  <!-- shared login helper (same file every page uses) -->
+  <script src="sahayta-auth.js"></script>
+
+  <script>
+    (function () {
+      var A = window.SahaytaAuth;
+      var $ = function (id) { return document.getElementById(id); };
+      var params = new URLSearchParams(location.search);
+      var NEXT = A ? A.safeNext(params.get('next'), A.HOME_PAGE) : 'crisis_dashboard_homepage.html';
+
+      /* ---------- which card is visible ---------- */
+      function show(which) {
+        $('login').style.display = which === 'login' ? 'block' : 'none';
+        $('signup').style.display = which === 'signup' ? 'block' : 'none';
+        $('signedIn').style.display = which === 'signedIn' ? 'block' : 'none';
+        ['loginMsg', 'signupMsg'].forEach(function (id) { $(id).className = 'msg'; });
+        var first = { login: 'loginEmail', signup: 'name' }[which];
+        if (first) setTimeout(function () { $(first).focus(); }, 50);
+      }
+      function say(id, type, text) { var m = $(id); m.textContent = text; m.className = 'msg show ' + type; }
+      function busy(btn, on, label) { btn.disabled = on; btn.textContent = on ? label : btn.getAttribute('data-label'); }
+      ['loginButton', 'signupButton'].forEach(function (id) { $(id).setAttribute('data-label', $(id).textContent); });
+      var emailOk = function (e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); };
+
+      if (!A) { say('loginMsg', 'error', 'Could not load sahayta-auth.js — keep it in the same folder as auth.html.'); }
+
+      $('toSignup').addEventListener('click', function () { show('signup'); });
+      $('toLogin').addEventListener('click', function () { show('login'); });
+
+      /* ---------- LOGIN ---------- */
+      $('login').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!A) return;
+        var email = $('loginEmail').value.trim(), password = $('loginPassword').value;
+        if (!email || !password) return say('loginMsg', 'error', 'Please enter your email and password.');
+        if (!emailOk(email)) return say('loginMsg', 'error', 'Please enter a valid email address.');
+
+        busy($('loginButton'), true, 'Please wait...');
+        var r = await A.login(email, password);
+        if (r.ok) {
+          say('loginMsg', 'ok', 'Login successful! Taking you to Sahayta…');
+          setTimeout(function () { location.href = NEXT; }, 600);
+        } else {
+          busy($('loginButton'), false);
+          say('loginMsg', 'error', (r.data && (r.data.message || r.data.error)) || 'Login failed. Please try again.');
+        }
+      });
+
+      /* ---------- SIGNUP ---------- */
+      $('signup').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!A) return;
+        var name = $('name').value.trim(), email = $('signupEmail').value.trim(), password = $('signupPassword').value;
+        if (!name || !email || !password) return say('signupMsg', 'error', 'All fields are required.');
+        if (!emailOk(email)) return say('signupMsg', 'error', 'Please enter a valid email address.');
+        if (password.length < 6) return say('signupMsg', 'error', 'Password must be at least 6 characters.');
+
+        busy($('signupButton'), true, 'Creating account...');
+        var r = await A.signup(name, email, password);
+        if (!r.ok) {
+          busy($('signupButton'), false);
+          return say('signupMsg', 'error', (r.data && (r.data.message || r.data.error)) || 'Signup failed. Please try again.');
+        }
+        if (A.isLoggedIn()) {                       // backend signed us in
+          say('signupMsg', 'ok', 'Account created! Taking you to Sahayta…');
+          setTimeout(function () { location.href = NEXT; }, 700);
+        } else {                                    // older backend: no token on signup -> log in right away
+          var l = await A.login(email, password);
+          if (l.ok) { say('signupMsg', 'ok', 'Account created! Taking you to Sahayta…'); setTimeout(function () { location.href = NEXT; }, 700); }
+          else {
+            busy($('signupButton'), false);
+            $('signupPassword').value = ''; $('loginEmail').value = email;
+            show('login'); say('loginMsg', 'ok', 'Account created! Please log in.');
+          }
+        }
+      });
+
+      /* ---------- already signed in? ---------- */
+      $('continueButton').addEventListener('click', function () { location.href = NEXT; });
+      $('logoutButton').addEventListener('click', function () { A.logout(false); show('login'); });
+
+      if (A && A.isLoggedIn()) {
+        var u = A.getUser() || {};
+        $('signedInAs').textContent = 'Signed in as ' + (u.name || 'your account') + (u.email ? ' (' + u.email + ')' : '');
+        show('signedIn');
+        A.verify().then(function (valid) { if (!valid) show('login'); });   // token rejected by the server -> back to login
+      } else {
+        show(params.get('mode') === 'signup' ? 'signup' : 'login');
+      }
+    })();
+  </script>
+
+</body>
+
+</html>

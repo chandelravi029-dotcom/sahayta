@@ -1,0 +1,15 @@
+ .DS_Store
+node_modules
+.idea
+package-lock.json
+.env
+.env.*
+data/
+uploads/
+public/
+node_modules
+*.zip
+*adminsdk*.json
+serviceAccount*.json
+_backup_before_auth/
+.vercel

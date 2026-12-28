@@ -1,0 +1,1042 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emergency Preparedness Academy | Sahayta</title>
+  <link rel="stylesheet" href="../css/main.css" />
+  <meta name="description" content="Learn emergency preparedness, disaster safety, first response, and community resilience with Sahayta.">
+
+  <style>
+    :root {
+      --red: #c62828;
+      --red-dark: #991b1b;
+      --red-light: #fef2f2;
+      --ink: #172033;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --surface: #ffffff;
+      --background: #f7f8fc;
+      --green: #047857;
+      --shadow: 0 8px 28px rgba(15, 23, 42, .07);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--background);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(1160px, 92%); margin: auto; }
+    .muted { color: var(--muted); }
+    .eyebrow {
+      color: var(--red);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-size: .76rem;
+      font-weight: 800;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font-size: clamp(2.1rem, 5vw, 3.7rem); line-height: 1.1; }
+    h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); line-height: 1.2; }
+    h3 { line-height: 1.3; }
+    section { padding: 58px 0; scroll-margin-top: 80px; }
+    .section-heading { margin-bottom: 26px; }
+    .section-heading p { max-width: 650px; color: var(--muted); }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,.96);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+    .nav {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.25rem; }
+    .brand-mark {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--red); color: white; display: grid; place-items: center;
+      font-size: 1.3rem;
+    }
+    .nav-links { display: flex; gap: 20px; align-items: center; }
+    .nav-links a { font-size: .92rem; font-weight: 700; color: #334155; }
+    .nav-links a:hover { color: var(--red); }
+    .menu-toggle { display: none; }
+
+    .btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 11px 17px;
+      font-weight: 800;
+      transition: transform .15s, background .15s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--red); color: white; }
+    .btn-primary:hover { background: var(--red-dark); }
+    .btn-light { background: white; color: var(--ink); border-color: var(--border); }
+    .btn-light:hover { background: #f8fafc; }
+    .btn-small { padding: 8px 12px; font-size: .88rem; }
+    .btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid #fca5a5; outline-offset: 3px;
+    }
+
+    .hero {
+      padding: 74px 0 66px;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(239,68,68,.12), transparent 28%),
+        linear-gradient(135deg, #fff 0%, #fff7f7 100%);
+      border-bottom: 1px solid #fee2e2;
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 40px; align-items: center; }
+    .hero p { max-width: 650px; font-size: 1.08rem; color: #475569; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 25px 0; }
+    .hero-note { font-size: .85rem !important; }
+    .hero-visual {
+      min-height: 300px; border-radius: 24px; padding: 26px;
+      color: white; background: linear-gradient(145deg, #b91c1c, #7f1d1d);
+      box-shadow: 0 18px 45px rgba(153,27,27,.2);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .hero-symbol { font-size: 4.4rem; line-height: 1; }
+    .hero-visual h2 { margin: 22px 0 8px; }
+    .hero-visual p { color: #fee2e2; font-size: .95rem; margin-bottom: 0; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-top: 28px; }
+    .stat, .card, .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; box-shadow: var(--shadow);
+    }
+    .stat { padding: 20px; }
+    .stat strong { display: block; font-size: 1.8rem; }
+    .stat span { color: var(--muted); font-size: .88rem; }
+
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .card { padding: 23px; display: flex; flex-direction: column; }
+    .card-top { display: flex; justify-content: space-between; gap: 15px; align-items: flex-start; }
+    .icon-tile {
+      width: 50px; height: 50px; border-radius: 14px;
+      background: var(--red-light); display: grid; place-items: center; font-size: 1.6rem;
+      flex-shrink: 0;
+    }
+    .tag {
+      display: inline-block; border-radius: 999px; padding: 4px 9px;
+      background: #f1f5f9; color: #475569; font-size: .75rem; font-weight: 800;
+    }
+    .card p { color: var(--muted); }
+    .card .card-actions { margin-top: auto; padding-top: 8px; }
+    .progress-track { height: 8px; background: #e9edf4; border-radius: 999px; overflow: hidden; margin: 12px 0; }
+    .progress-fill { height: 100%; width: 0; background: var(--red); border-radius: 999px; transition: width .25s; }
+    .course-meta { display: flex; justify-content: space-between; gap: 12px; font-size: .83rem; color: var(--muted); }
+
+    .toolbar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .field {
+      border: 1px solid #cbd5e1; background: white; border-radius: 10px;
+      padding: 11px 13px; color: var(--ink); min-width: 200px;
+    }
+    .resource-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+    .resource-card { padding: 20px; }
+    .resource-card .icon-tile { margin-bottom: 15px; }
+
+    .checklist-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; }
+    .checklist-card { padding: 24px; }
+    .check-row {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 10px 0; border-bottom: 1px solid #f1f5f9;
+    }
+    .check-row input { margin-top: 5px; accent-color: var(--red); }
+    .check-row span { flex: 1; }
+    .check-row input:checked + span { color: var(--muted); text-decoration: line-through; }
+    .checklist-summary { color: var(--muted); font-size: .85rem; }
+
+    .challenge {
+      padding: 25px; border-radius: 18px; color: white;
+      background: linear-gradient(130deg, #991b1b, #dc2626);
+      display: flex; justify-content: space-between; align-items: center; gap: 25px;
+    }
+    .challenge p { color: #fee2e2; margin-bottom: 0; }
+    .challenge .btn { white-space: nowrap; }
+    .achievement-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+    .achievement {
+      padding: 17px; border: 1px solid var(--border); border-radius: 14px;
+      display: flex; gap: 13px; align-items: center; background: white;
+    }
+    .achievement-icon { font-size: 1.7rem; }
+    .achievement p { font-size: .85rem; color: var(--muted); margin: 3px 0 0; }
+    .locked { opacity: .55; }
+
+    .notice {
+      border: 1px solid #fecaca; background: #fff7f7; color: #7f1d1d;
+      border-radius: 12px; padding: 16px; font-size: .9rem;
+    }
+    footer { padding: 30px 0; background: #111827; color: white; }
+    footer p { color: #cbd5e1; margin: 6px 0 0; font-size: .9rem; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100; padding: 20px;
+      background: rgba(15,23,42,.65); display: none;
+      align-items: center; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(650px, 100%); max-height: 88vh; overflow-y: auto;
+      background: white; border-radius: 18px; padding: 25px;
+      box-shadow: 0 24px 70px rgba(0,0,0,.25);
+    }
+    .modal-header { display: flex; justify-content: space-between; gap: 15px; align-items: flex-start; }
+    .modal-close {
+      border: 0; background: #f1f5f9; border-radius: 9px;
+      width: 38px; height: 38px; font-size: 1.3rem; flex-shrink: 0;
+    }
+    .quiz-options { display: grid; gap: 10px; margin: 18px 0; }
+    .quiz-option {
+      display: flex; gap: 10px; padding: 13px; border: 1px solid var(--border);
+      border-radius: 10px; cursor: pointer;
+    }
+    .quiz-option:has(input:checked) { border-color: var(--red); background: var(--red-light); }
+    .quiz-option input { accent-color: var(--red); }
+    .feedback { font-weight: 800; }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+
+    @media (max-width: 800px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-visual { min-height: 240px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .resource-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .nav-links {
+        display: none; position: absolute; left: 0; right: 0; top: 72px;
+        padding: 20px 4%; background: white; border-bottom: 1px solid var(--border);
+        flex-direction: column; align-items: flex-start;
+      }
+      .nav-links.open { display: flex; }
+      .menu-toggle { display: inline-flex; }
+    }
+    @media (max-width: 560px) {
+      section { padding: 42px 0; }
+      .grid, .checklist-grid, .resource-grid, .achievement-list { grid-template-columns: 1fr; }
+      .challenge { align-items: flex-start; flex-direction: column; }
+      .stat { padding: 15px; }
+      .stat strong { font-size: 1.5rem; }
+      .field { width: 100%; }
+      .modal { padding: 19px; }
+    }
+  </style>
+</head>
+
+<body>
+<body class="bg-background min-h-screen">
+<header class="bg-white shadow-essential border-b border-surface sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center h-16">
+      <a href="crisis_dashboard_homepage.html" class="flex items-center">
+        <svg class="h-8 w-8 text-primary-600" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+          <path d="M16 2L3 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7L16 2z"/>
+        </svg>
+        <div class="ml-3">
+          <h1 class="text-xl font-bold text-text-primary">Sahayta</h1>
+          <p class="text-xs text-text-secondary">Crisis Response</p>
+        </div>
+      </a>
+      <nav class="hidden md:flex space-x-8" aria-label="Main navigation">
+        <a href="crisis_dashboard_homepage.html" class="text-text-secondary hover:text-primary-600">Dashboard</a>
+        <a href="live_crisis_intelligence_map.html" class="text-text-secondary hover:text-primary-600">Crisis Map</a>
+        <a href="resource_directory_locator.html" class="text-text-secondary hover:text-primary-600">Resources</a>
+        <a href="communication_verification_centre.html" class="text-text-secondary hover:text-primary-600">Community</a>
+        <a href="emergency_prepared_academy.html" class="text-primary-600 font-semibold">Preparedness</a>
+        <a href="sos_emergency_activation.html" class="text-text-secondary hover:text-primary-600">SOS</a>
+      </nav>
+      <button type="button" id="academy-mobile-toggle" class="md:hidden text-text-secondary hover:text-primary-600" aria-expanded="false" aria-controls="academy-mobile-menu" aria-label="Toggle navigation">
+        <span aria-hidden="true">☰</span>
+      </button>
+    </div>
+  </div>
+  <div id="academy-mobile-menu" class="md:hidden hidden bg-white border-t border-surface">
+    <nav class="px-2 pt-2 pb-3 space-y-1" aria-label="Mobile navigation">
+      <a href="crisis_dashboard_homepage.html" class="block px-3 py-2">Dashboard</a>
+      <a href="live_crisis_intelligence_map.html" class="block px-3 py-2">Crisis Map</a>
+      <a href="resource_directory_locator.html" class="block px-3 py-2">Resources</a>
+      <a href="communication_verification_centre.html" class="block px-3 py-2">Community</a>
+      <a href="emergency_prepared_academy.html" class="block px-3 py-2">Preparedness</a>
+      <a href="sos_emergency_activation.html" class="block px-3 py-2">SOS</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+(() => {
+  const toggle = document.getElementById('academy-mobile-toggle');
+  const menu = document.getElementById('academy-mobile-menu');
+  if (!toggle || !menu) return;
+  toggle.addEventListener('click', () => {
+    const opening = menu.classList.contains('hidden');
+    menu.classList.toggle('hidden');
+    toggle.setAttribute('aria-expanded', String(opening));
+  });
+  menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+    menu.classList.add('hidden');
+    toggle.setAttribute('aria-expanded', 'false');
+  }));
+})();
+</script>
+
+
+<main>
+  <section class="hero" id="home">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow">Learn today. Be prepared tomorrow.</div>
+        <h1>Prepared communities are <span style="color:#c62828">stronger communities.</span></h1>
+        <p>
+          Build practical knowledge for emergencies, understand safety procedures,
+          and prepare your household to respond calmly when a crisis happens.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#courses">Start learning →</a>
+          <a class="btn btn-light" href="#checklists">Prepare an emergency kit</a>
+        </div>
+        <p class="hero-note muted">Your lesson progress and checklist selections are saved in this browser.</p>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-symbol" aria-hidden="true">🛡️</div>
+        <div>
+          <div class="eyebrow" style="color:#fecaca">Sahayta preparedness academy</div>
+          <h2>Knowledge can save lives.</h2>
+          <p>Learn essential safety skills, make a family plan, and help your community prepare.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="container stats" aria-label="Your learning statistics">
+      <div class="stat"><strong id="stat-completed">0</strong><span>Lessons completed</span></div>
+      <div class="stat"><strong id="stat-total">14</strong><span>Lessons available</span></div>
+      <div class="stat"><strong id="stat-progress">0%</strong><span>Learning progress</span></div>
+      <div class="stat"><strong id="stat-checklist">0</strong><span>Checklist items completed</span></div>
+    </div>
+  </section>
+
+  <section id="courses">
+    <div class="container">
+      <div class="section-heading">
+        <div class="eyebrow">Learn at your own pace</div>
+        <h2>Emergency learning modules</h2>
+        <p>Choose a topic, read the short lesson, and answer a quick knowledge check to record your progress.</p>
+      </div>
+      <div class="grid" id="course-grid"></div>
+    </div>
+  </section>
+
+  <section id="checklists" style="background:#fff">
+    <div class="container">
+      <div class="section-heading">
+        <div class="eyebrow">Make a practical plan</div>
+        <h2>Household preparedness checklists</h2>
+        <p>Use these checklists to identify what you already have and what your household still needs.</p>
+      </div>
+
+      <div class="checklist-grid">
+        <article class="panel checklist-card">
+          <div class="card-top">
+            <div><h3>🎒 Emergency Kit</h3><p class="muted">Supplies for an emergency or evacuation.</p></div>
+            <span class="tag" id="kit-count">0/8</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="kit-progress"></div></div>
+          <div id="kit-items"></div>
+          <p class="checklist-summary">Store supplies in an accessible place and check expiry dates regularly.</p>
+        </article>
+
+        <article class="panel checklist-card">
+          <div class="card-top">
+            <div><h3>👨‍👩‍👧 Family Communication Plan</h3><p class="muted">Plan how your household will reconnect.</p></div>
+            <span class="tag" id="family-count">0/6</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="family-progress"></div></div>
+          <div id="family-items"></div>
+          <p class="checklist-summary">Share the plan with household members and account for children, older adults, and accessibility needs.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="resources">
+    <div class="container">
+      <div class="section-heading">
+        <div class="eyebrow">Keep learning</div>
+        <h2>Preparedness resource library</h2>
+        <p>Explore the topics below. These are educational summaries, not substitutes for local official guidance.</p>
+      </div>
+
+      <div class="toolbar">
+        <input class="field" id="resource-search" type="search" placeholder="Search resources..." aria-label="Search resources">
+        <select class="field" id="resource-filter" aria-label="Filter resources">
+          <option value="all">All resource types</option>
+          <option value="guide">Practical guides</option>
+          <option value="safety">Safety basics</option>
+          <option value="planning">Planning tools</option>
+        </select>
+      </div>
+      <div class="resource-grid" id="resource-grid"></div>
+      <p id="resource-empty" class="muted" hidden>No resources match your search.</p>
+    </div>
+  </section>
+
+  <section id="challenges" style="background:#fff">
+    <div class="container">
+      <div class="section-heading">
+        <div class="eyebrow">Turn learning into action</div>
+        <h2>Preparedness challenges</h2>
+        <p>Small, realistic steps can help make households and neighbourhoods more prepared.</p>
+      </div>
+
+      <div class="grid">
+        <article class="challenge">
+          <div>
+            <span class="tag" style="background:#fee2e2;color:#991b1b">7-day challenge</span>
+            <h3 style="margin:12px 0 8px">Neighborhood Resilience Week</h3>
+            <p>Review household supplies, identify safe meeting points, and share verified emergency information.</p>
+          </div>
+          <button class="btn btn-light" id="challenge-neighborhood">Join challenge</button>
+        </article>
+
+        <article class="challenge">
+          <div>
+            <span class="tag" style="background:#fee2e2;color:#991b1b">Personal plan</span>
+            <h3 style="margin:12px 0 8px">Preparedness Challenge</h3>
+            <p>Complete a lesson, review your emergency contacts, and check your household plan.</p>
+          </div>
+          <button class="btn btn-light" id="challenge-personal">Join challenge</button>
+        </article>
+      </div>
+      <p class="muted" id="challenge-status" style="margin-top:15px" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="achievements">
+    <div class="container">
+      <div class="section-heading">
+        <div class="eyebrow">Celebrate your progress</div>
+        <h2>Your achievements</h2>
+        <p>Achievements unlock as you complete lessons. They are stored locally in this browser.</p>
+      </div>
+      <div class="achievement-list" id="achievement-list"></div>
+      <div style="margin-top:22px">
+        <button class="btn btn-light" id="reset-progress">Reset learning progress</button>
+      </div>
+      <p class="muted" style="font-size:.85rem;margin-top:10px">Resetting removes saved lesson progress, challenge participation, and checklist selections from this browser.</p>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="container">
+      <div class="notice">
+        <strong>Important safety note:</strong> This academy is for education and preparedness.
+        During a real emergency, follow official local alerts and instructions, avoid entering dangerous areas,
+        and contact the appropriate emergency service. Do not delay urgent help to complete a lesson or checklist.
+      </div>
+    </div>
+  </section>
+<style>#live-info{padding:32px 0}#live-info h2{font-size:1.4rem;margin:0 0 8px}.li-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;margin-bottom:20px;box-shadow:0 8px 24px rgba(15,23,42,.05)}#quakes{list-style:none;padding:0;margin:0}#quakes li{padding:8px 0;border-top:1px solid #f1f5f9}.li-card a{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border:1px solid #cbd5e1;border-radius:999px;color:#1d4ed8;font-weight:600;text-decoration:none}#family-plan{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin-bottom:12px;box-sizing:border-box;font:inherit}</style>
+    <section id="live-info"><div class="container" style="max-width:1100px;margin:auto;padding:0 20px"><div class="li-card">
+    <h2>Recent earthquakes in and around India</h2><p class="muted" id="qs">Loading…</p><ul id="quakes"></ul></div>
+    <div class="li-card"><h2>Official sources</h2><p><a href="https://ndma.gov.in" target="_blank" rel="noopener">NDMA</a> · <a href="https://sachet.ndma.gov.in" target="_blank" rel="noopener">SACHET alerts</a> · <a href="https://mausam.imd.gov.in" target="_blank" rel="noopener">IMD weather</a> · <a href="https://ndrf.gov.in" target="_blank" rel="noopener">NDRF</a></p></div>
+    <div class="li-card"><h2>My family emergency plan</h2><textarea id="family-plan" rows="6" style="width:100%" placeholder="Meeting point, contacts, medicines, who helps whom (saved in this browser)"></textarea>
+    <button class="btn btn-light" id="plan-print">Print my plan</button></div></div></section>
+  <script>
+  (() => {
+    const t = document.getElementById('family-plan');
+    try { t.value = localStorage.getItem('sahayta_family_plan') || ''; } catch (_) {}
+    t.oninput = () => { try { localStorage.setItem('sahayta_family_plan', t.value); } catch (_) {} };
+    document.getElementById('plan-print').onclick = () => { const w = window.open('', '_blank'); if (!w) return; const p = w.document.createElement('pre'); p.style.whiteSpace = 'pre-wrap'; p.textContent = t.value; w.document.body.appendChild(p); w.print(); };
+    const qs = document.getElementById('qs');
+    fetch('https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minlatitude=6&maxlatitude=38&minlongitude=66&maxlongitude=98&minmagnitude=4&limit=6&orderby=time')
+      .then(r => r.json()).then(d => { qs.textContent = d.features.length ? 'Source: USGS, magnitude 4 and above' : 'None found.'; d.features.forEach(q => { const li = document.createElement('li'); li.textContent = `M${q.properties.mag.toFixed(1)} · ${q.properties.place} · ${new Date(q.properties.time).toLocaleString()}`; document.getElementById('quakes').appendChild(li); }); })
+      .catch(() => { qs.textContent = 'Could not reach USGS.'; });
+  })();
+  </script>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="brand"><span class="brand-mark">S</span><span>Sahayta Academy</span></div>
+    <p>Learn. Prepare. Respond. Recover.</p>
+    <p>Educational preparedness content for safer and more resilient communities.</p>
+  </div>
+</footer>
+
+<div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="eyebrow" id="modal-eyebrow">Learning module</div>
+        <h2 id="modal-title">Lesson</h2>
+      </div>
+      <button class="modal-close" id="modal-close" aria-label="Close dialog">×</button>
+    </div>
+    <div id="modal-content"></div>
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "sahayta_academy_state_v2";
+
+  const courses = [
+    {
+      id: "natural-disasters",
+      title: "Natural Disasters",
+      icon: "🌊",
+      level: "Essential",
+      description: "Prepare for floods, earthquakes, severe weather, and other natural hazards.",
+      lessons: [
+        {
+          title: "Flood safety basics",
+          body: "Before flooding, monitor official weather alerts, prepare essential supplies, and know your evacuation route. If authorities advise evacuation, leave promptly. Never walk or drive through floodwater because its depth and current can be deceptive. Keep away from fallen electrical wires and contaminated water.",
+          q: "What should you do when floodwater covers a road?",
+          options: ["Drive through quickly", "Walk through if it looks shallow", "Turn around and find a safe route"],
+          answer: 2
+        },
+        {
+          title: "Earthquake response",
+          body: "If you are indoors when shaking begins, drop to your hands and knees, cover your head and neck, and take shelter under sturdy furniture if available. Hold on until shaking stops. Stay away from windows. Afterward, watch for hazards and follow official instructions.",
+          q: "What is the recommended basic action during indoor earthquake shaking?",
+          options: ["Run to the lift", "Drop, cover, and hold on", "Stand beside a window"],
+          answer: 1
+        },
+        {
+          title: "Severe weather preparation",
+          body: "Keep track of official forecasts and warnings. Secure loose outdoor objects when safe, charge phones, prepare lighting and essential supplies, and identify a safe shelter. Do not approach damaged power lines or go outdoors during dangerous conditions just to inspect damage.",
+          q: "Which action helps prepare for a severe weather warning?",
+          options: ["Ignore alerts until the storm arrives", "Charge devices and prepare essential supplies", "Stand outside to assess the wind"],
+          answer: 1
+        },
+        {
+          title: "Evacuation planning",
+          body: "Know at least one safe route and, when possible, an alternative. Identify official shelters, carry essential medicines and documents, and account for children, older adults, pets, and people with disabilities. Follow evacuation instructions and do not return until authorities say it is safe.",
+          q: "When should you return to an evacuated area?",
+          options: ["As soon as the weather looks clear", "When authorities say it is safe", "Whenever neighbours return"],
+          answer: 1
+        }
+      ]
+    },
+    {
+      id: "medical-emergencies",
+      title: "Medical Emergencies",
+      icon: "🩹",
+      level: "Essential",
+      description: "Learn how to recognise an emergency and seek appropriate help.",
+      lessons: [
+        {
+          title: "Recognising an emergency",
+          body: "Warning signs can include difficulty breathing, severe bleeding, sudden confusion, unconsciousness, or symptoms of a stroke or heart attack. Call the local emergency number promptly. Describe the location, the person's condition, and any immediate hazards. Follow the dispatcher's instructions.",
+          q: "What is the safest first step when someone has life-threatening symptoms?",
+          options: ["Wait to see whether it passes", "Call emergency services", "Give an unknown medicine"],
+          answer: 1
+        },
+        {
+          title: "Severe bleeding",
+          body: "For severe external bleeding, seek emergency help and apply firm, direct pressure with a clean cloth or dressing if it is safe to do so. Follow the emergency dispatcher's instructions. Do not remove an embedded object; apply pressure around it instead.",
+          q: "What is a basic first-aid action for severe external bleeding?",
+          options: ["Apply firm direct pressure", "Give food immediately", "Remove any embedded object"],
+          answer: 0
+        },
+        {
+          title: "Helping an unconscious person",
+          body: "Check that the area is safe. Try to get a response and check breathing. Call emergency services and follow dispatcher instructions. If the person is not breathing normally, begin CPR if you can and use an AED if available, following training and dispatcher guidance. Avoid moving someone with a suspected serious injury unless danger requires it.",
+          q: "What should you do if a person is unresponsive and not breathing normally?",
+          options: ["Leave them alone", "Call emergency services and follow CPR/AED guidance", "Give them water"],
+          answer: 1
+        },
+        {
+          title: "Medicine and health supplies",
+          body: "Keep prescribed medicines, essential medical information, and emergency contacts accessible. Store medicines according to their instructions and check expiry dates. Do not give another person medication unless you are authorised and know it is appropriate. Ask healthcare professionals about personal medical planning.",
+          q: "How should you prepare essential medicines for an emergency?",
+          options: ["Keep them labelled and check expiry dates", "Mix all tablets into one container", "Share prescriptions without advice"],
+          answer: 0
+        }
+      ]
+    },
+    {
+      id: "security-threats",
+      title: "Personal and Community Safety",
+      icon: "🛡️",
+      level: "Awareness",
+      description: "Improve situational awareness and learn to respond to unsafe situations.",
+      lessons: [
+        {
+          title: "Situational awareness",
+          body: "Notice your surroundings, exits, potential hazards, and official instructions. Keep a charged phone when possible and tell a trusted person about important travel plans. If an area feels unsafe, move to a safer public location and seek appropriate assistance.",
+          q: "What is a useful safety habit in an unfamiliar location?",
+          options: ["Identify exits and nearby safe places", "Ignore posted warnings", "Enter restricted areas"],
+          answer: 0
+        },
+        {
+          title: "Suspicious information and rumours",
+          body: "During a crisis, false information can spread quickly. Check the original source, date, location, and confirmation from relevant authorities before sharing an alert. Do not publish personal details of affected people without permission. If uncertain, do not forward the claim as fact.",
+          q: "What should you do before sharing an urgent online claim?",
+          options: ["Forward it immediately", "Check credible sources and context", "Change the details to make it clearer"],
+          answer: 1
+        },
+        {
+          title: "Safe evacuation behaviour",
+          body: "Stay calm, use designated exits and routes, and follow emergency personnel. Avoid lifts during fires or when building safety is uncertain. Help others when it is safe and within your ability. Do not re-enter a dangerous building to collect belongings.",
+          q: "During an evacuation, which action is safest?",
+          options: ["Return for valuables", "Use the designated safe exit", "Ignore emergency personnel"],
+          answer: 1
+        }
+      ]
+    },
+    {
+      id: "infrastructure-failures",
+      title: "Infrastructure and Utility Failures",
+      icon: "⚡",
+      level: "Awareness",
+      description: "Prepare for power cuts, disrupted services, and unsafe infrastructure.",
+      lessons: [
+        {
+          title: "Power outage readiness",
+          body: "Keep torches, spare batteries, and charged power banks available. Use generators outdoors and far from doors, windows, and vents because carbon monoxide can be deadly. Keep refrigerators closed as much as possible and follow official advice about food and water safety.",
+          q: "Where should a portable fuel generator be used?",
+          options: ["Inside a closed room", "Outdoors, away from openings", "In a basement"],
+          answer: 1
+        },
+        {
+          title: "Unsafe buildings and roads",
+          body: "Stay away from visibly damaged buildings, unstable structures, fallen power lines, and roads affected by flooding or landslides. Report hazards to the appropriate authorities from a safe location. Do not enter restricted areas to take photographs or inspect damage.",
+          q: "What should you do when you see a fallen electrical wire?",
+          options: ["Approach to move it", "Keep away and report it safely", "Pour water on it"],
+          answer: 1
+        },
+        {
+          title: "Water and essential supplies",
+          body: "Follow local public-health guidance during water service interruptions. Use officially recommended safe water sources and treatment methods. Keep stored water in clean, covered containers and avoid water that may be contaminated by sewage, chemicals, or floodwater.",
+          q: "What is the best approach when water contamination is suspected?",
+          options: ["Assume clear water is safe", "Follow official water-safety guidance", "Drink it after checking its colour"],
+          answer: 1
+        }
+      ]
+    }
+  ];
+
+  const resources = [
+    { id: "flood-guide", title: "Flood Preparedness Guide", type: "guide", icon: "🌊", description: "Review flood warnings, evacuation planning, and ways to avoid floodwater." },
+    { id: "first-aid", title: "First Response Basics", type: "safety", icon: "🩹", description: "Understand when to call for emergency help and how to follow dispatcher guidance." },
+    { id: "family-plan", title: "Family Emergency Plan", type: "planning", icon: "👨‍👩‍👧", description: "Organise meeting points, emergency contacts, and household responsibilities." },
+    { id: "earthquake-guide", title: "Earthquake Safety", type: "guide", icon: "🏚️", description: "Learn basic actions to take during shaking and after an earthquake." },
+    { id: "information-check", title: "Verify Crisis Information", type: "safety", icon: "🔎", description: "Check source, date, location, and official confirmation before sharing alerts." },
+    { id: "emergency-kit", title: "Emergency Kit Planner", type: "planning", icon: "🎒", description: "Build a household supply kit based on your needs and local risks." }
+  ];
+
+  const kitItems = [
+    "Drinking water for household members",
+    "Non-perishable food",
+    "Torch and spare batteries",
+    "First-aid supplies and personal medicines",
+    "Copies of important documents",
+    "Power bank and charging cable",
+    "Hygiene and sanitation supplies",
+    "Cash and emergency contact details"
+  ];
+
+  const familyItems = [
+    "Collect emergency contact information",
+    "Choose a family meeting location",
+    "Plan safe evacuation routes",
+    "Record medical and accessibility needs",
+    "Share the plan with household members",
+    "Choose an out-of-area contact"
+  ];
+
+  const defaultState = () => ({
+    completed: {},
+    checklist: {},
+    joined: []
+  });
+
+  function readState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (!saved || typeof saved !== "object") return defaultState();
+      return {
+        completed: saved.completed || {},
+        checklist: saved.checklist || {},
+        joined: Array.isArray(saved.joined) ? saved.joined : []
+      };
+    } catch (error) {
+      return defaultState();
+    }
+  }
+
+  let state = readState();
+  let activeLesson = null;
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (error) {
+      console.warn("Progress could not be saved in this browser.", error);
+    }
+    renderAll();
+  }
+
+  function completedCount() {
+    return Object.values(state.completed).reduce((total, items) => {
+      return total + (Array.isArray(items) ? items.length : 0);
+    }, 0);
+  }
+
+  function totalLessons() {
+    return courses.reduce((total, course) => total + course.lessons.length, 0);
+  }
+
+  function isLessonComplete(courseId, index) {
+    return (state.completed[courseId] || []).includes(index);
+  }
+
+  function courseCompleted(course) {
+    return course.lessons.filter((_, index) => isLessonComplete(course.id, index)).length;
+  }
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;",
+      '"': "&quot;", "'": "&#039;"
+    }[char]));
+  }
+
+  function renderCourses() {
+    const container = document.getElementById("course-grid");
+    container.innerHTML = courses.map(course => {
+      const done = courseCompleted(course);
+      const total = course.lessons.length;
+      const percent = Math.round(done / total * 100);
+      const nextIndex = course.lessons.findIndex((_, i) => !isLessonComplete(course.id, i));
+      const buttonLabel = nextIndex === -1 ? "Review lessons" : done ? "Continue learning →" : "Start learning →";
+
+      return `
+        <article class="card">
+          <div class="card-top">
+            <div class="icon-tile" aria-hidden="true">${course.icon}</div>
+            <span class="tag">${escapeHTML(course.level)}</span>
+          </div>
+          <h3 style="margin-top:18px">${escapeHTML(course.title)}</h3>
+          <p>${escapeHTML(course.description)}</p>
+          <div class="course-meta"><span>${total} lessons</span><span>${done}/${total} completed</span></div>
+          <div class="progress-track" aria-label="${percent}% complete">
+            <div class="progress-fill" style="width:${percent}%"></div>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-primary btn-small" data-course="${course.id}">${buttonLabel}</button>
+          </div>
+        </article>`;
+    }).join("");
+
+    container.querySelectorAll("[data-course]").forEach(button => {
+      button.addEventListener("click", () => continueCourse(button.dataset.course));
+    });
+  }
+
+  function renderChecklist(items, key, containerId) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = items.map((item, index) => {
+      const checked = Boolean(state.checklist[key + ":" + index]);
+      return `
+        <label class="check-row">
+          <input type="checkbox" data-check-key="${key}" data-check-index="${index}" ${checked ? "checked" : ""}>
+          <span>${escapeHTML(item)}</span>
+        </label>`;
+    }).join("");
+
+    container.querySelectorAll("input[type=checkbox]").forEach(input => {
+      input.addEventListener("change", () => {
+        const keyName = input.dataset.checkKey + ":" + input.dataset.checkIndex;
+        state.checklist[keyName] = input.checked;
+        saveState();
+      });
+    });
+
+    const done = items.filter((_, index) => state.checklist[key + ":" + index]).length;
+    document.getElementById(key + "-count").textContent = `${done}/${items.length}`;
+    document.getElementById(key + "-progress").style.width = `${done / items.length * 100}%`;
+  }
+
+  function renderResources() {
+    const search = document.getElementById("resource-search").value.trim().toLowerCase();
+    const filter = document.getElementById("resource-filter").value;
+    const filtered = resources.filter(resource => {
+      const matchesSearch = (resource.title + " " + resource.description).toLowerCase().includes(search);
+      return matchesSearch && (filter === "all" || resource.type === filter);
+    });
+
+    document.getElementById("resource-grid").innerHTML = filtered.map(resource => `
+      <article class="card resource-card">
+        <div class="icon-tile" aria-hidden="true">${resource.icon}</div>
+        <span class="tag" style="align-self:flex-start">${escapeHTML(resource.type)}</span>
+        <h3 style="margin-top:13px">${escapeHTML(resource.title)}</h3>
+        <p>${escapeHTML(resource.description)}</p>
+        <div class="card-actions">
+          <button class="btn btn-light btn-small" data-resource="${resource.id}">Read summary →</button>
+        </div>
+      </article>`).join("");
+
+    document.getElementById("resource-empty").hidden = filtered.length !== 0;
+
+    document.querySelectorAll("[data-resource]").forEach(button => {
+      button.addEventListener("click", () => {
+        const resource = resources.find(item => item.id === button.dataset.resource);
+        if (GUIDES[resource.id]) return openGuide(resource);
+        if (resource) openInfo(resource.title, resource.description);
+      });
+    });
+  }
+
+  function renderAchievements() {
+    const done = completedCount();
+    const total = totalLessons();
+    const achievements = [
+      { icon: "🌱", title: "First Steps", description: "Complete your first lesson.", unlocked: done >= 1 },
+      { icon: "📘", title: "Prepared Learner", description: "Complete five lessons.", unlocked: done >= 5 },
+      { icon: "🧭", title: "Resilience Builder", description: "Complete ten lessons.", unlocked: done >= 10 },
+      { icon: "🏆", title: "Academy Graduate", description: "Complete every available lesson.", unlocked: done === total }
+    ];
+
+    document.getElementById("achievement-list").innerHTML = achievements.map(item => `
+      <article class="achievement ${item.unlocked ? "" : "locked"}">
+        <span class="achievement-icon" aria-hidden="true">${item.icon}</span>
+        <div>
+          <strong>${escapeHTML(item.title)}</strong>
+          <p>${escapeHTML(item.description)}</p>
+          <span class="tag">${item.unlocked ? "Unlocked" : "Locked"}</span>
+        </div>
+      </article>`).join("");
+  }
+
+  function renderChallenges() {
+    const neighborhoodJoined = state.joined.includes("neighborhood");
+    const personalJoined = state.joined.includes("personal");
+
+    document.getElementById("challenge-neighborhood").textContent =
+      neighborhoodJoined ? "Joined ✓" : "Join challenge";
+    document.getElementById("challenge-personal").textContent =
+      personalJoined ? "Joined ✓" : "Join challenge";
+
+    const joinedCount = state.joined.length;
+    document.getElementById("challenge-status").textContent =
+      joinedCount ? `You have joined ${joinedCount} preparedness challenge${joinedCount === 1 ? "" : "s"}. Your selection is saved in this browser.` : "You have not joined a challenge yet.";
+  }
+
+  function renderStats() {
+    const done = completedCount();
+    const total = totalLessons();
+    const checklistDone = Object.entries(state.checklist).filter(([key, value]) =>
+      key.startsWith("kit:") || key.startsWith("family:")
+    ).filter(([, value]) => value === true).length;
+
+    document.getElementById("stat-completed").textContent = done;
+    document.getElementById("stat-total").textContent = total;
+    document.getElementById("stat-progress").textContent = `${Math.round(done / total * 100)}%`;
+    document.getElementById("stat-checklist").textContent = checklistDone;
+  }
+
+  function renderAll() {
+    renderCourses();
+    renderChecklist(kitItems, "kit", "kit-items");
+    renderChecklist(familyItems, "family", "family-items");
+    renderAchievements();
+    renderChallenges();
+    renderStats();
+  }
+
+  function openModal(title, content, actions = "") {
+    document.getElementById("modal-title").textContent = title;
+    document.getElementById("modal-content").innerHTML = content;
+    document.getElementById("modal-actions").innerHTML = actions;
+    document.getElementById("modal-backdrop").classList.add("open");
+    document.body.style.overflow = "hidden";
+    document.getElementById("modal-close").focus();
+  }
+
+  function closeModal() {
+    document.getElementById("modal-backdrop").classList.remove("open");
+    document.body.style.overflow = "";
+    activeLesson = null;
+  }
+
+  const GUIDES = {
+    "flood-guide": [["Before", "Know your nearest high ground and route. Keep documents in a waterproof bag. Charge phones and follow IMD and SACHET warnings."], ["During", "Move up early. Never walk or drive through flood water. Switch off power only if you can do it while dry. Stay away from fallen wires."], ["After", "Return only when officials say it is safe. Boil or treat drinking water. Throw away food touched by flood water."]],
+    "first-aid": [["Call first", "Call 112, or 108 for an ambulance. Say where you are, what happened and how many are hurt. Do not hang up until told."], ["Stay safe", "Check for traffic, fire or electricity before going near."], ["Basics", "Press firmly on heavy bleeding with a clean cloth. Cool burns under running water for 20 minutes. Do not move someone with a possible neck or back injury unless they are in danger. If not breathing normally, start chest compressions if you can, and follow the dispatcher."]],
+    "family-plan": [["Meet", "Pick one place just outside home and one outside your area."], ["Contacts", "Write down family numbers and one relative in another city."], ["Roles", "Decide who helps children, elders and pets, and who takes the kit and documents."], ["Practise", "Rehearse twice a year. Write it in the plan box at the bottom of this page."]],
+    "earthquake-guide": [["During", "Drop, cover under sturdy furniture and hold on. Stay indoors until shaking stops. Outdoors, move away from buildings and wires."], ["After", "Expect aftershocks. Use stairs, not lifts. If you smell gas, leave and do not use switches or flames."], ["Before", "Fix heavy furniture to walls and keep shoes and a torch near your bed."]],
+    "information-check": [["Source", "Is it from NDMA, IMD, district officials or an established news outlet?"], ["Date and place", "Old photos are often shared again as new."], ["Confirm", "Check a second official source before forwarding. If unsure, do not share."]],
+    "emergency-kit": [["Water and food", "At least 3 days of drinking water (about 3 litres per person per day) and ready-to-eat food."], ["Health", "First aid kit, regular medicines, prescriptions, sanitary supplies."], ["Tools", "Torch, batteries, power bank, whistle, cash, copies of ID."], ["Special needs", "Baby food, spectacles, pet food. Check expiry dates every six months."]]
+  };
+  function openGuide(resource) {
+    openModal(resource.title, GUIDES[resource.id].map(([h, t]) => `<h3>${h}</h3><p>${t}</p>`).join("") + '<p class="muted">General guidance. Follow official instructions during a real emergency.</p>',
+      '<button class="btn btn-primary" id="info-close">Close</button>');
+    document.getElementById("info-close").addEventListener("click", closeModal);
+  }
+
+  function openInfo(title, text) {
+    openModal(title, `<p>${escapeHTML(text)}</p>
+      <p class="muted">For a real incident, use current official guidance for your location.</p>`,
+      '<button class="btn btn-primary" id="info-close">Close</button>');
+    document.getElementById("info-close").addEventListener("click", closeModal);
+  }
+
+  function continueCourse(courseId) {
+    const course = courses.find(item => item.id === courseId);
+    if (!course) return;
+
+    const index = course.lessons.findIndex((_, i) => !isLessonComplete(course.id, i));
+    if (index === -1) {
+      openModal(course.title, "<p>You have completed every lesson in this module. You can review the lessons again at any time.</p>",
+        '<button class="btn btn-primary" id="review-first">Review lessons</button><button class="btn btn-light" id="review-close">Close</button>');
+      document.getElementById("review-first").addEventListener("click", () => showLesson(course.id, 0));
+      document.getElementById("review-close").addEventListener("click", closeModal);
+      return;
+    }
+    showLesson(course.id, index);
+  }
+
+  function showLesson(courseId, index) {
+    const course = courses.find(item => item.id === courseId);
+    if (!course || !course.lessons[index]) return;
+
+    const lesson = course.lessons[index];
+    activeLesson = { courseId, index };
+
+    const options = lesson.options.map((option, optionIndex) => `
+      <label class="quiz-option">
+        <input type="radio" name="lesson-answer" value="${optionIndex}">
+        <span>${escapeHTML(option)}</span>
+      </label>`).join("");
+
+    const body = `
+      <p class="muted">${escapeHTML(course.title)} · Lesson ${index + 1} of ${course.lessons.length}</p>
+      <p>${escapeHTML(lesson.body)}</p>
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:17px;margin-top:18px">
+        <h3>Quick knowledge check</h3>
+        <p>${escapeHTML(lesson.q)}</p>
+        <div class="quiz-options">${options}</div>
+        <p id="quiz-feedback" class="feedback" aria-live="polite"></p>
+      </div>
+      <p class="muted" style="font-size:.83rem;margin-top:15px">Educational information only. Follow local emergency-service instructions during a real incident.</p>`;
+
+    const actions = `
+      <button class="btn btn-light" id="lesson-close">Save for later</button>
+      <button class="btn btn-primary" id="lesson-check">Check answer</button>`;
+
+    openModal(lesson.title, body, actions);
+    document.getElementById("lesson-close").addEventListener("click", closeModal);
+    document.getElementById("lesson-check").addEventListener("click", checkAnswer);
+  }
+
+  function checkAnswer() {
+    if (!activeLesson) return;
+
+    const course = courses.find(item => item.id === activeLesson.courseId);
+    const lesson = course.lessons[activeLesson.index];
+    const selected = document.querySelector('input[name="lesson-answer"]:checked');
+    const feedback = document.getElementById("quiz-feedback");
+
+    if (!selected) {
+      feedback.textContent = "Please choose an answer first.";
+      feedback.style.color = "#b45309";
+      return;
+    }
+
+    if (Number(selected.value) !== lesson.answer) {
+      feedback.textContent = "Not quite. Review the lesson and try again.";
+      feedback.style.color = "#b91c1c";
+      return;
+    }
+
+    const { courseId, index } = activeLesson;
+    if (!state.completed[courseId]) state.completed[courseId] = [];
+    if (!state.completed[courseId].includes(index)) state.completed[courseId].push(index);
+
+    saveState();
+
+    const nextIndex = index + 1;
+    const hasNext = nextIndex < course.lessons.length;
+
+    openModal("Correct answer!", `
+      <p style="color:#047857;font-weight:800">Well done! Your lesson has been marked complete.</p>
+      <p>Your learning progress has been updated in this browser.</p>`,
+      `${hasNext
+        ? '<button class="btn btn-light" id="lesson-done">Close</button><button class="btn btn-primary" id="lesson-next">Next lesson →</button>'
+        : '<button class="btn btn-primary" id="lesson-done">Finish module</button>'}`);
+
+    document.getElementById("lesson-done").addEventListener("click", closeModal);
+    const nextButton = document.getElementById("lesson-next");
+    if (nextButton) nextButton.addEventListener("click", () => showLesson(courseId, nextIndex));
+  }
+
+  function joinChallenge(id, name) {
+    if (!state.joined.includes(id)) state.joined.push(id);
+    saveState();
+    openInfo("Challenge joined", `You have joined ${name}. Start by reviewing your emergency supplies, confirming household contacts, and learning about local hazards.`);
+  }
+
+  document.getElementById("modal-close").addEventListener("click", closeModal);
+  document.getElementById("modal-backdrop").addEventListener("click", event => {
+    if (event.target.id === "modal-backdrop") closeModal();
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeModal();
+  });
+
+  document.getElementById("resource-search").addEventListener("input", renderResources);
+  document.getElementById("resource-filter").addEventListener("change", renderResources);
+
+  document.getElementById("challenge-neighborhood").addEventListener("click", () => {
+    joinChallenge("neighborhood", "Neighborhood Resilience Week");
+  });
+
+  document.getElementById("challenge-personal").addEventListener("click", () => {
+    joinChallenge("personal", "Preparedness Challenge");
+  });
+
+  document.getElementById("reset-progress").addEventListener("click", () => {
+    openModal("Reset learning progress", `
+      <p>Are you sure you want to clear your saved lessons, checklist selections, and challenge participation?</p>
+      <p class="muted">This action cannot be undone.</p>`,
+      '<button class="btn btn-light" id="reset-cancel">Cancel</button><button class="btn btn-primary" id="reset-confirm">Reset everything</button>');
+
+    document.getElementById("reset-cancel").addEventListener("click", closeModal);
+    document.getElementById("reset-confirm").addEventListener("click", () => {
+      state = defaultState();
+      try { localStorage.removeItem(STORAGE_KEY); } catch (error) {}
+      closeModal();
+      renderAll();
+    });
+  });
+
+  renderAll();
+  renderResources();
+})();
+</script>
+  <script src="sahayta-auth.js"></script>
+  <script src="sahayta-layout.js"></script>
+</body>
+</html>

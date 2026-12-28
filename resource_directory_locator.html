@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resource Directory - Sahayta</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#f6f9fc;color:#12233f}button,input,select{font:inherit}a{text-decoration:none;color:inherit}
+.header{height:72px;background:#fff;border-bottom:1px solid #e3e9f0;box-shadow:0 2px 8px rgba(20,40,70,.08);display:flex;align-items:center;position:sticky;top:0;z-index:50}.nav{width:min(1160px,94%);margin:auto;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:12px}.shield{width:32px;height:38px;background:#2d73b9;clip-path:polygon(50% 0,100% 15%,92% 72%,50% 100%,8% 72%,0 15%)}.brand b{font-size:22px}.brand small{display:block;color:#66758b;margin-top:2px}.links{display:flex;gap:34px;color:#536176;font-size:17px}.links a.active{color:#1769b0;font-weight:700;border-bottom:2px solid #1769b0;padding-bottom:7px}.mobile{display:none}
+main{width:min(1160px,94%);margin:26px auto 60px}.hero{background:linear-gradient(110deg,#eefbff,#effcf5);border:1px solid #dce7ef;border-radius:14px;padding:28px;box-shadow:0 4px 12px rgba(20,40,70,.08)}.heroTop{display:flex;justify-content:space-between;align-items:center;gap:20px}.hero h1{font-size:34px;margin:0 0 8px}.hero p{margin:0;color:#52647d;font-size:18px}.live{display:flex;align-items:center;gap:9px;color:#2b4b50}.dot{width:13px;height:13px;border-radius:50%;background:#18a879;display:inline-block}.location{margin-top:22px;background:#fff;border:1px solid #dce5ed;border-radius:10px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:20px}.locLeft{display:flex;gap:13px;align-items:center}.pin{font-size:25px;color:#2d73b9}.locName{font-size:18px;font-weight:700}.locDetails{color:#61738c;margin-top:3px;font-size:14px}.btn{border:0;border-radius:9px;padding:12px 18px;font-weight:700;cursor:pointer}.primary{background:#2f73b9;color:#fff}.outline{background:#fff;border:1px solid #2f73b9;color:#2f73b9}.searchBox{background:#fff;border:1px solid #dce5ed;border-radius:12px;padding:20px;margin-top:28px;box-shadow:0 3px 9px rgba(20,40,70,.06)}.search{display:flex;border:1px solid #cfdbe8;border-radius:9px;overflow:hidden}.search input{flex:1;border:0;padding:16px;font-size:17px;outline:0}.search button{width:60px;border:0;background:#fff;color:#2871b8;font-size:22px;cursor:pointer}.filters{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}.filter label{display:block;font-size:15px;font-weight:600;margin-bottom:8px}.filter select{width:100%;border:1px solid #cfdbe8;border-radius:9px;padding:13px;background:#fff;color:#20344f}.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px;align-items:center}.chip{border:0;border-radius:20px;padding:9px 14px;background:#e4ebf3;color:#36526f;cursor:pointer}.chip.on{background:#cfeeff;color:#1c6399}.clear{color:#2370b2;cursor:pointer;font-weight:600;margin-left:4px}.sectionTitle{font-size:26px;margin:34px 0 18px}.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.cat{background:#fff;border:1px solid #dfe6ee;border-radius:12px;padding:24px;box-shadow:0 3px 10px rgba(20,40,70,.07);cursor:pointer;transition:.15s}.cat:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(20,40,70,.11)}.catTop{display:flex;justify-content:space-between;align-items:center}.catIcon{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:25px}.blue{background:#dff2ff}.red{background:#ffe3e4}.green{background:#dcf9e9}.yellow{background:#fff3cd}.catCount{background:#d9f8e8;color:#117b55;border-radius:18px;padding:6px 11px;font-size:13px}.limited{background:#fff0d4;color:#b76400}.cat h3{font-size:20px;margin:24px 0 10px}.cat p{color:#536985;line-height:1.45;margin:0 0 17px}.near{color:#71829a;font-size:15px}.resultsHeader{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-top:38px}.resultsHeader h2{margin:0;font-size:27px}.resultMeta{color:#65778f}.sort{border:1px solid #cfdbe8;background:#fff;border-radius:8px;padding:11px 14px}.resources{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}.resource{background:#fff;border:1px solid #dfe6ee;border-radius:12px;padding:19px;box-shadow:0 2px 8px rgba(20,40,70,.06)}.rTop{display:flex;justify-content:space-between;gap:12px}.resource h3{margin:0 0 6px;font-size:18px}.type{font-size:13px;color:#2d73b9;font-weight:700}.badge{font-size:12px;border-radius:15px;padding:5px 9px;background:#dcf9e9;color:#117b55;white-space:nowrap}.badge.limited{background:#fff0d4;color:#b76400}.resource p{color:#5e718b;margin:8px 0;line-height:1.4}.rActions{display:flex;gap:8px;margin-top:14px}.rActions button{flex:1;padding:9px;border-radius:8px;cursor:pointer;font-weight:650;border:1px solid #cfdbe8;background:#fff;color:#2d73b9}.rActions .go{background:#2f73b9;color:#fff;border-color:#2f73b9}.empty{background:#fff;border:1px dashed #bccbda;border-radius:12px;padding:35px;text-align:center;color:#63758d;grid-column:1/-1}.status{margin-top:12px;color:#58708b;font-size:13px}.modal{position:fixed;inset:0;background:rgba(15,30,50,.45);display:none;align-items:center;justify-content:center;z-index:100}.modal.show{display:flex}.modalCard{width:min(500px,92%);background:#fff;border-radius:14px;padding:24px}.modalCard h3{margin-top:0}.modalCard input{width:100%;padding:13px;border:1px solid #cfdbe8;border-radius:8px;margin:10px 0 15px}.modalActions{display:flex;gap:10px;justify-content:flex-end}
+@media(max-width:800px){.links{display:none}.mobile{display:block}.heroTop,.location{align-items:flex-start;flex-direction:column}.filters{grid-template-columns:1fr 1fr}.categories{grid-template-columns:1fr}.resources{grid-template-columns:1fr}}@media(max-width:520px){.filters{grid-template-columns:1fr}.hero h1{font-size:27px}.location .btn{width:100%}}
+</style>
+</head>
+<body>
+<header class="header"><div class="nav"><a class="brand" href="crisis_dashboard_homepage.html"><span class="shield"></span><span><b>Sahayta</b><small>Crisis Response</small></span></a><nav class="links"><a href="crisis_dashboard_homepage.html">Dashboard</a><a href="live_crisis_intelligence_map.html">Crisis Map</a><a class="active" href="resource_directory_locator.html">Resources</a><a href="communication_verification_centre.html">Community</a><a href="emergency_prepared_academy.html">Preparedness</a><a href="sos_emergency_activation.html">SOS</a></nav><span class="mobile">☰</span></div></header>
+<main>
+<section class="hero">
+<div class="heroTop"><div><h1>Resource Directory</h1><p>Find emergency resources and services near you with real-time availability</p></div><div class="live"><span class="dot"></span><span id="liveText">Live updates</span></div></div>
+<div class="location"><div class="locLeft"><span class="pin">📍</span><div><div class="locName" id="locationName">Detecting your location...</div><div class="locDetails" id="locationDetails">Allow location access to find the nearest resources.</div></div></div><button class="btn primary" id="locationBtn">📍 Use My Location</button></div>
+<div class="status" id="statusText">Location is used only in this browser to calculate nearby resources.</div>
+</section>
+<section class="searchBox">
+<div class="search"><input id="searchInput" placeholder="Search for specific resources, facilities, or services..."><button id="searchBtn">⌕</button></div>
+<div class="filters">
+<div class="filter"><label>Distance</label><select id="distanceFilter"><option value="5">Within 5 km</option><option value="25">Within 25 km</option><option value="10">Within 10 km</option><option value="50">Within 50 km</option><option value="all">All Resources</option></select></div>
+<div class="filter"><label>Availability</label><select id="availabilityFilter"><option value="all">All Resources</option><option value="open">Open Now</option><option value="limited">Limited</option></select></div>
+<div class="filter"><label>Category</label><select id="categoryFilter"><option value="all">All Facilities</option><option value="Shelter">Emergency Shelters</option><option value="Medical">Medical Facilities</option><option value="Food">Food Distribution</option><option value="Transportation">Transportation</option><option value="Communication">Communication Centers</option><option value="Essential">Essential Services</option></select></div>
+<div class="filter"><label>Sort</label><select id="sortFilter"><option value="distance">Nearest First</option><option value="name">Name</option><option value="availability">Availability</option></select></div>
+</div>
+<div class="chips"><button class="chip on" data-chip="emergency">Emergency Only</button><button class="chip" data-chip="open24">24/7 Open</button><button class="chip" data-chip="noReg">No Registration Required</button><button class="chip" data-chip="language">Multi-Language Support</button><span class="clear" id="clearFilters">Clear All Filters</span></div>
+</section>
+<h2 class="sectionTitle">Resource Categories</h2><section class="categories" id="categories"></section>
+<div class="resultsHeader"><div><h2>Available Resources</h2><div class="resultMeta" id="resultCount">Loading resources...</div></div><select class="sort" id="sortFilter2"><option value="distance">Sort by Distance</option><option value="name">Sort by Name</option><option value="availability">Sort by Availability</option></select></div>
+<section class="resources" id="resources"></section>
+</main>
+<div class="modal" id="locationModal"><div class="modalCard"><h3>Set location manually</h3><p class="locDetails">Enter a city or area if browser GPS is unavailable.</p><input id="manualLocation" placeholder="Example: Patiala, Punjab"><div class="modalActions"><button class="btn outline" id="cancelLocation">Cancel</button><button class="btn primary" id="saveLocation">Use This Location</button></div></div></div>
+<script>
+const API=window.location.origin;
+let userLocation=null, resources=[], chips={emergency:true,open24:false,noReg:false,language:false};
+const seed=[].map(x=>({id:x[0],name:x[1],category:x[2],city:x[3],address:x[4],lat:x[5],lng:x[6],availability:x[7],emergency:x[8],open24:x[9],noReg:x[10],language:x[11]}));
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function hav(a,b,c,d){const R=6371,rad=Math.PI/180,dLat=(c-a)*rad,dLon=(d-b)*rad;const x=Math.sin(dLat/2)**2+Math.cos(a*rad)*Math.cos(c*rad)*Math.sin(dLon/2)**2;return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+function distance(r){return userLocation?hav(userLocation.lat,userLocation.lng,r.lat,r.lng):Infinity;}
+function categoryInfo(cat){return {Shelter:['🏠','blue'],Medical:['⚕️','red'],Food:['🍱','green'],Transportation:['🔎','blue'],Communication:['💬','green'],Essential:['💼','blue']}[cat]||['📍','blue'];}
+function renderCategories(list){const defs=[['Shelter','Emergency Shelters','Safe temporary housing and support services'],['Medical','Medical Facilities','Hospitals, clinics and emergency medical services'],['Food','Food Distribution','Community kitchens, food banks and meal distribution'],['Transportation','Transportation','Emergency transport and evacuation services'],['Communication','Communication Centers','Information, phone and emergency communication hubs'],['Essential','Essential Services','Documentation, legal aid and administrative support']];document.getElementById('categories').innerHTML=defs.map(d=>{const a=list.filter(r=>r.category===d[0]);const avail=a.filter(r=>r.availability==='open').length;const near=a.length&&userLocation?Math.min(...a.map(distance)).toFixed(1):'—';const [ico,cl]=categoryInfo(d[0]);return `<article class="cat" onclick="setCategory('${d[0]}')"><div class="catTop"><span class="catIcon ${cl}">${ico}</span><span class="catCount ${avail<a.length?'limited':''}">${avail} Available</span></div><h3>${d[1]}</h3><p>${d[2]}</p><div class="near">📍 Nearest: ${near==='—'?'—':near+' km'} ${near!=='—'?'away':''}</div></article>`}).join('');}
+function filtered(){let out=[...resources],q=document.getElementById('searchInput').value.trim().toLowerCase(),cat=document.getElementById('categoryFilter').value,avail=document.getElementById('availabilityFilter').value,dist=document.getElementById('distanceFilter').value;if(q)out=out.filter(r=>(r.name+' '+r.category+' '+r.city+' '+r.address).toLowerCase().includes(q));if(cat!=='all')out=out.filter(r=>r.category===cat);if(avail==='open')out=out.filter(r=>r.availability==='open');if(avail==='limited')out=out.filter(r=>r.availability==='limited');if(chips.emergency)out=out.filter(r=>r.emergency);if(chips.open24)out=out.filter(r=>r.open24);if(chips.noReg)out=out.filter(r=>r.noReg);if(chips.language)out=out.filter(r=>r.language);if(dist!=='all'&&userLocation)out=out.filter(r=>distance(r)<=Number(dist));const sort=document.getElementById('sortFilter').value;out.sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):sort==='availability'?(a.availability==='open'?-1:1)-(b.availability==='open'?-1:1):distance(a)-distance(b));return out;}
+function render(){const out=filtered();renderCategories(out);document.getElementById('resultCount').textContent=`${out.length} resource${out.length===1?'':'s'} found${userLocation?' near your location':''}`;const box=document.getElementById('resources');if(!out.length){box.innerHTML='<div class="empty">No resources match your current filters.<br><br>Try clearing filters or increasing the distance.</div>';return}box.innerHTML=out.map(r=>{const d=distance(r);return `<article class="resource"><div class="rTop"><div><h3>${esc(r.name)}</h3><div class="type">${esc(r.category)} • ${esc(r.city)}</div></div><span class="badge ${r.availability==='limited'?'limited':''}">${r.availability==='open'?'Available':'Limited'}</span></div><p>📍 ${esc(r.address)}${Number.isFinite(d)?` • ${d.toFixed(1)} km away`:''}</p><p>Emergency: ${r.emergency?'Yes':'No'} • ${r.open24?'24/7':'Scheduled support'} • ${r.language?'Multi-language':''}</p><div class="rActions"><button onclick="directions(${r.lat},${r.lng},'${esc(r.name)}')" class="go">Directions</button><button onclick="showDetails('${esc(r.name)}')">Details</button></div></article>`}).join('');}
+function setCategory(c){document.getElementById('categoryFilter').value=c;render();window.scrollTo({top:document.querySelector('.resultsHeader').offsetTop-90,behavior:'smooth'});}
+function directions(lat,lng,name){window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`,'_blank');}
+function showDetails(name){const r=resources.find(x=>x.name===name);if(r)alert(`${r.name}\n\n${r.category} • ${r.city}\n${r.address}\nAvailability: ${r.availability==='open'?'Available':'Limited'}\n24/7: ${r.open24?'Yes':'No'}\nEmergency: ${r.emergency?'Yes':'No'}`);}
+async function loadBackend(){try{const res=await fetch(`${API}/api/resources`);if(!res.ok)return;const data=await res.json();const arr=Array.isArray(data)?data:(data.resources||data.data||[]);if(Array.isArray(arr)&&arr.length){resources=arr.map((r,i)=>({id:r._id||r.id||'api'+i,name:r.name||r.title||'Emergency Resource',category:normalizeCategory(r.type||r.category||'Essential'),city:r.city||'',address:r.address||r.location||'',lat:Number(r.lat??r.latitude),lng:Number(r.lng??r.longitude),availability:(String(r.availability||r.status||'open').toLowerCase().includes('limit')?'limited':'open'),emergency:r.emergency!==false,open24:r.open24!==false,noReg:r.noRegistration!==false,language:r.multiLanguage!==false})).filter(r=>Number.isFinite(r.lat)&&Number.isFinite(r.lng));render();document.getElementById('liveText').textContent='Backend resources loaded';}}catch(e){console.warn('Backend resources unavailable; using local demo resources.');}}
+function normalizeCategory(x){x=String(x).toLowerCase();if(x.includes('shelter'))return'Shelter';if(x.includes('hospital')||x.includes('medical')||x.includes('clinic'))return'Medical';if(x.includes('food')||x.includes('ngo'))return'Food';if(x.includes('transport'))return'Transportation';if(x.includes('communication'))return'Communication';return'Essential';}
+async function reverseGeocode(lat,lng){try{const res=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`,{headers:{'Accept':'application/json'}});if(!res.ok)throw 0;const d=await res.json(),a=d.address||{};const area=a.suburb||a.neighbourhood||a.village||a.town||a.city||a.county||'Current Location';const city=a.city||a.town||a.village||a.county||'';const state=a.state||'';return {name:area,details:[city,state].filter(Boolean).join(', ')||d.display_name||'GPS location detected'};}catch(e){return {name:'Current Location',details:'GPS detected successfully'};}}
+async function detectLocation(){if(!navigator.geolocation){document.getElementById('statusText').textContent='Browser location is not supported.';return}const b=document.getElementById('locationBtn');b.disabled=true;b.textContent='📍 Detecting...';document.getElementById('locationName').textContent='Detecting your location...';navigator.geolocation.getCurrentPosition(async p=>{userLocation={lat:p.coords.latitude,lng:p.coords.longitude};const g=await reverseGeocode(userLocation.lat,userLocation.lng);document.getElementById('locationName').textContent=g.name;document.getElementById('locationDetails').textContent=`${g.details} • Accuracy ±${Math.round(p.coords.accuracy)} m`;document.getElementById('statusText').textContent='GPS location active. Distances are calculated from your current position.';b.disabled=false;b.textContent='📍 Refresh Location';render();},e=>{b.disabled=false;b.textContent='📍 Use My Location';document.getElementById('locationName').textContent='Location unavailable';document.getElementById('locationDetails').textContent=e.code===1?'Location permission was denied.':e.code===3?'Location request timed out.':'Unable to determine your location.';document.getElementById('statusText').textContent='You can use Change Location / manual city entry instead.';}, {enableHighAccuracy:true,timeout:15000,maximumAge:0});}
+document.getElementById('locationBtn').onclick=detectLocation;document.getElementById('searchInput').oninput=render;document.getElementById('searchBtn').onclick=render;['distanceFilter','availabilityFilter','categoryFilter','sortFilter'].forEach(id=>document.getElementById(id).onchange=render);document.getElementById('sortFilter2').onchange=e=>{document.getElementById('sortFilter').value=e.target.value;render()};document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const k=b.dataset.chip;chips[k]=!chips[k];b.classList.toggle('on',chips[k]);render()});document.getElementById('clearFilters').onclick=()=>{document.getElementById('searchInput').value='';document.getElementById('distanceFilter').value='25';document.getElementById('availabilityFilter').value='all';document.getElementById('categoryFilter').value='all';document.getElementById('sortFilter').value='distance';chips={emergency:false,open24:false,noReg:false,language:false};document.querySelectorAll('.chip').forEach(b=>b.classList.remove('on'));render()};
+// Change Location by double-clicking the location banner; simple prompt avoids another dependency.
+document.querySelector('.location').addEventListener('dblclick',()=>{const city=prompt('Enter a city or area for the resource search:',localStorage.getItem('sahayta_resource_city')||'Patiala, Punjab');if(city){localStorage.setItem('sahayta_resource_city',city);document.getElementById('locationName').textContent=city;document.getElementById('locationDetails').textContent='Manual location selected. Use My Location to return to GPS.';}});
+resources=seed;render();loadBackend();detectLocation();
+window.addEventListener('online',()=>document.getElementById('liveText').textContent='Live updates');window.addEventListener('offline',()=>document.getElementById('liveText').textContent='Offline • cached resources');
+</script>
+<script>
+/* Real data only: OpenStreetMap plus your database, around the chosen location */
+(() => {
+  const $ = id => document.getElementById(id);
+  const CAT = { hospital:'Medical', clinic:'Medical', pharmacy:'Medical', shelter:'Shelter', social_facility:'Shelter', police:'Essential', fire_station:'Essential', drinking_water:'Food', marketplace:'Food', bus_station:'Transportation', community_centre:'Communication' };
+  let last = '', run = 0;
+  chips.emergency = false;
+  document.querySelectorAll('[data-chip="emergency"]').forEach(b => b.classList.remove('on'));
+  document.querySelectorAll('[data-chip="noReg"],[data-chip="language"]').forEach(b => b.style.display = 'none');
+  const av = $('availabilityFilter'); if (av) av.closest('.filter').style.display = 'none';
+  const sub = document.querySelector('.heroTop p'); if (sub) sub.textContent = 'Places from OpenStreetMap and your organisation. Call to confirm they are open.';
+
+  async function fetchReal() {
+    const id = ++run, p = userLocation, km = Number($('distanceFilter').value) || 25;
+    resources = []; base(); $('resultCount').textContent = 'Loading real listings…';
+    const q = `[out:json][timeout:25];nwr["amenity"~"^(${Object.keys(CAT).join('|')})$"](around:${km*1000},${p.lat},${p.lng});out center;`;
+    const [a, b] = await Promise.allSettled([
+      fetch('https://overpass-api.de/api/interpreter', { method:'POST', body:new URLSearchParams({ data:q }), signal:AbortSignal.timeout(30000) }).then(r => { if (!r.ok) throw 0; return r.json(); }),
+      fetch('/api/resources', { signal:AbortSignal.timeout(8000) }).then(r => { if (!r.ok) throw 0; return r.json(); })
+    ]);
+    if (id !== run) return;
+    const make = o => Object.assign({ city:'', address:'Address not listed', availability:'open', emergency:false, open24:false, noReg:false, language:false }, o);
+    const map = (a.value?.elements || []).filter(e => e.tags?.name && !/veterinar|animal|pet /i.test(e.tags.name)).map(e => { const t = e.tags || {}; return make({ id:'osm'+e.id, name:t.name || 'Unnamed ' + t.amenity.replace(/_/g,' '), category:CAT[t.amenity], city:t.amenity.replace(/_/g,' '), address:[t['addr:housenumber'],t['addr:street'],t['addr:city']].filter(Boolean).join(', ') || 'Address not listed', lat:e.lat ?? e.center.lat, lng:e.lon ?? e.center.lon, emergency:['hospital','police','fire_station'].includes(t.amenity), open24:t.opening_hours === '24/7', phone:t.phone || t['contact:phone'] || '', source:'OpenStreetMap' }); });
+    const mine = (b.value || []).filter(r => r.location?.coordinates?.length === 2).map(r => make({ id:r._id, name:r.name || 'Resource', category:normalizeCategory(r.category || 'Essential'), address:r.locationName || 'Address not listed', lat:r.location.coordinates[1], lng:r.location.coordinates[0], source:'Your database' }));
+    resources = [...mine, ...map];
+    $('liveText').textContent = a.status === 'rejected' ? 'Map data unavailable, try again' : 'Real listings loaded';
+    render();
+  }
+  const base = render;
+  let limit = 24, seen = '';
+  const more = document.createElement('button');
+  more.className = 'chip'; more.style.cssText = 'display:block;margin:20px auto';
+  more.onclick = () => { limit += 24; render(); };
+  render = function () {
+    base();
+    const list = filtered();
+    const now = ['categoryFilter','sortFilter','distanceFilter','searchInput'].map(x => $(x)?.value).join('|') + Object.values(chips).join();
+    if (now !== seen) { seen = now; limit = 24; }
+    const cards = document.querySelectorAll('#resources .resource');
+    cards.forEach((c, i) => c.style.display = i < limit ? '' : 'none');
+    if (cards.length) $('resources').after(more);
+    more.style.display = cards.length > limit ? 'block' : 'none';
+    more.textContent = `Show more (${Math.max(cards.length - limit, 0)} left)`;
+    document.querySelectorAll('#resources .resource').forEach((card, i) => {
+      const r = list[i]; if (!r) return;
+      card.querySelector('.badge').textContent = 'Call to confirm';
+      const info = card.querySelectorAll('p')[1];
+      info.textContent = `${r.phone ? 'Phone: ' + r.phone : 'No phone listed'} • Source: ${r.source}`;
+    });
+    const key = userLocation ? userLocation.lat.toFixed(4) + ',' + userLocation.lng.toFixed(4) : '';
+    if (key && key !== last) { last = key; fetchReal(); }
+  };
+  showDetails = name => { const r = resources.find(x => esc(x.name) === name || x.name === name); if (r) alert(`${r.name}\n${r.address}\n${r.phone || 'No phone listed'}\nSource: ${r.source}`); };
+  $('distanceFilter').addEventListener('change', () => { if (userLocation) fetchReal(); });
+  $('saveLocation').onclick = async () => {
+    const text = $('manualLocation').value.trim(); if (!text) return;
+    try {
+      const d = await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(text))).json();
+      if (!d[0]) return alert('Area not found');
+      userLocation = { lat:+d[0].lat, lng:+d[0].lon };
+      $('locationName').textContent = text; $('locationDetails').textContent = d[0].display_name;
+      $('cancelLocation').click(); render();
+    } catch (_) { alert('Search needs an internet connection'); }
+  };
+  loadBackend = async () => {};
+  render();
+})();
+</script>
+
+  <script src="sahayta-auth.js"></script>
+  <script src="sahayta-layout.js"></script>
+</body>
+</html>
