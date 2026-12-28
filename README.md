@@ -40,7 +40,7 @@ For the full backend (login, SOS, alerts, SMS), create a `.env` file with your o
 
 ## About
 
-Built as a hackathon project by Team Power Rangers — Ravi Chandel (Team Lead), Nidhi Saini, Govind Gupta and Pawan Rajput.
+Built as a hackathon project by **Ravi Chandel**.
 
 ## Connect
 
