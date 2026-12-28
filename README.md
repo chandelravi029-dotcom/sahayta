@@ -23,7 +23,7 @@ Sahayta is a full-stack disaster management platform that helps people get help 
 
 ## 🚀 Live demo
 
-**[▶ Try Sahayta live](https://sahayta-five.vercel.app)** — no sign-up, just start exploring.
+**[▶ Try Sahayta live](https://sahayta-web.vercel.app)** — no sign-up, just start exploring.
 
 ## 💻 Run it locally
 
